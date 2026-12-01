@@ -1,0 +1,51 @@
+# Secrets and credentials (security.md section 4): never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+.secrets/
+*.secret
+
+# Bob / editor local state
+.bob/
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+npm-debug.log*
+
+# Build and runtime output
+dist/
+build/
+*.log
+tmp/
+.tmp/
+
+# Local database data
+pgdata/
+*.sqlite3
+
+# OS
+.DS_Store
+Thumbs.db

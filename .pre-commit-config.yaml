@@ -1,0 +1,20 @@
+# Local pre-commit hooks. Install: python -m pre_commit install
+# Hooks run from the project virtual environment; no remote hook repositories are used.
+repos:
+  - repo: local
+    hooks:
+      - id: secret-scan
+        name: secret scan (scripts/scan_secrets.py)
+        entry: python scripts/scan_secrets.py
+        language: system
+        pass_filenames: true
+      - id: ruff
+        name: ruff lint
+        entry: python -m ruff check
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format check
+        entry: python -m ruff format --check
+        language: system
+        types: [python]

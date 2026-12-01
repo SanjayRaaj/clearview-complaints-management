@@ -1,0 +1,39 @@
+[project]
+name = "clearview-complaints-management"
+version = "0.1.0"
+description = "Clearview four-agent complaints demo (synthetic data only)"
+requires-python = ">=3.12"
+# Dependencies live in backend/requirements*.in (hash-locked with pip-compile).
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".venv", ".tmp", "node_modules", ".next"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests may use assert and raw SQL strings against throw-away databases.
+"tests/**" = ["S101", "S608"]
+# Migrations are SQL text executed through Alembic, never built from user input.
+"db/migrations/**" = ["S608", "E501"]
+# Seeded RNG gives reproducible synthetic data; it is never used for security purposes.
+"db/seed/**" = ["S311"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["scripts", "db", "tests", "backend", "agents"]
+exclude = ["^\\.venv/", "^\\.tmp/"]
+
+[[tool.mypy.overrides]]
+module = ["pixeltable_pgserver", "pixeltable_pgserver.*", "alembic", "alembic.*", "jsonschema", "jsonschema.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "db: needs a real PostgreSQL (embedded test server; see tests/db/conftest.py)",
+]

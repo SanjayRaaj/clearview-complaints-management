@@ -1,0 +1,94 @@
+# Clearview demo stack (T-1.4). DEMO only. Not started on the authoring host: no container engine installed.
+# Prerequisite: `podman login registry.redhat.io` (or docker). Credentials are never stored here.
+# Secrets come from the shell environment or an untracked .env file (see .env.example).
+name: clearview
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: "no"
+
+services:
+  db:
+    <<: *hardened
+    image: registry.redhat.io/rhel9/postgresql-18:latest
+    user: "26"
+    environment:
+      POSTGRESQL_DATABASE: ${POSTGRES_DB:-clearview}
+      POSTGRESQL_USER: ${DB_MIGRATOR_USER:-migrator_boot}
+      POSTGRESQL_PASSWORD: ${DB_MIGRATOR_PASSWORD:?set DB_MIGRATOR_PASSWORD in .env}
+      POSTGRESQL_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:?set DB_ADMIN_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/pgsql/data
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    networks:
+      internal:
+        ipv4_address: 172.28.0.10
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://app_rw:${DB_APP_RW_PASSWORD:?set DB_APP_RW_PASSWORD}@db:5432/${POSTGRES_DB:-clearview}
+      BIND_HOST: 172.28.0.20
+      BIND_PORT: "8000"
+      DATA_CLASSIFICATION: synthetic
+      DEMO_FAULT_INJECTION: "false"
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    networks:
+      internal:
+        ipv4_address: 172.28.0.20
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://172.28.0.20:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+
+  frontend:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_URL: http://172.28.0.20:8000
+      HOSTNAME: 172.28.0.30
+      PORT: "3000"
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    networks:
+      internal:
+        ipv4_address: 172.28.0.30
+
+networks:
+  internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  pgdata:

@@ -1,0 +1,32 @@
+# DEMO rules registry (tasks.md section 2). Every entry is DEMO: a value this build defines so the demo
+# can run. None of them is a bank rule, none is SME-approved, and none closes the decision it stands in for.
+# DR-25 is added by the implementation (see its statement); tasks.md lists DR-01..DR-24.
+version: "0.1.0"
+label: DEMO
+rules:
+  - {id: DR-01, stands_in_for: N-09, statement: "Complaint ID format CMP-NNNN (CMP-0001..CMP-0300)."}
+  - {id: DR-02, stands_in_for: D-18, statement: "Priority criteria come from the mock hybrid query: category default plus a demo urgency cue. Triage cites the call_ref."}
+  - {id: DR-03, stands_in_for: D-16, statement: "Vulnerability markers are opaque DEMO-MARKER-nn references with demo cue phrases. Not the FCA Consumer Duty markers. A failed marker retrieval yields unknown."}
+  - {id: DR-04, stands_in_for: D-20, statement: "Sentiment scale -1.0..+1.0 and per-channel weighting come from the mock knowledge. Bands: negative below -0.25, positive above 0.25."}
+  - {id: DR-05, stands_in_for: D-12, statement: "routing.handler = evidence-agent for every complaint. No team names."}
+  - {id: DR-06, stands_in_for: D-09, statement: "Legal-threat detection = match against a demo cue list from the mock knowledge."}
+  - {id: DR-07, stands_in_for: D-10, statement: "FCA deadline = 8-week (1344 h) limit in calendar time from received_at; flag when fewer than 48 h remain. The 3-day SRC is not modelled. Uses a configurable demo clock."}
+  - {id: DR-08, stands_in_for: "D-07, D-08", statement: "Redress amount comes only from a demo redress rule. band and required_authority are always null; authority_unresolved is added whenever amount_gbp > 0."}
+  - {id: DR-09, stands_in_for: D-22, statement: "Policy rules are DEMO-RULE-nnn references with synthetic text, not FCA DISP text. 0 rules or 2 conflicting rules => ambiguous; 1 rule => determined."}
+  - {id: DR-10, stands_in_for: "D-05, D-06", statement: "Confidence is on the schemas' provisional 0-1 scale, derived from mock relevance values. Draft compares min(envelope, recommendation confidence) to 0.90. Never presented as calibrated. Formulas live in agents/confidence.py."}
+  - {id: DR-11, stands_in_for: D-04, statement: "Evidence gap = any source unavailable or any recorded inconsistency. empty is reported as empty and is not by itself a gap."}
+  - {id: DR-12, stands_in_for: N-24, statement: "The 90-day T24 window is anchored on the complaint received_at; the anchor is written to the audit entry."}
+  - {id: DR-13, stands_in_for: D-11, statement: "Reject recommendation in the Workbench submits the pathway Request Agent Re-triage with a mandatory reason. Reject is not a fourth pathway."}
+  - {id: DR-14, stands_in_for: D-07, statement: "Any authenticated reviewer role (analyst, lead, manager) may record a decision; the role is stored. Delegated authority is not enforced. Supervisor is read-only."}
+  - {id: DR-15, stands_in_for: "D-14, D-23", statement: "KPI definitions: Total Active = not Dispatched/Investigations; In-Flight = Received..Drafted; P1 Breach Risk = open P1 past 75% of 4 h; Avg Redress = mean effective redress where > 0; STP Rate = share of runs with stp.eligible (eligibility only, nothing auto-dispatched)."}
+  - {id: DR-16, stands_in_for: "D-13, N-20", statement: "Hard-stop scope: the pipeline continues and carries the flags; dispatch is blocked until a human decision. unknown raises a distinct vulnerability-undetermined alert."}
+  - {id: DR-17, stands_in_for: "D-05, D-13", statement: "A human dispatch requires explicit acknowledgement of every review reason on the case."}
+  - {id: DR-18, stands_in_for: "D-19, N-11", statement: "MCP call timeout 10 s, 1 retry, concurrency 4 (env-configurable)."}
+  - {id: DR-19, stands_in_for: D-04, statement: "Audit ledger record schema: append-only rows with prev_hash/hash chain, correlation_id, complaint_id, actor, event_type, reference arrays, fixed-vocabulary notes."}
+  - {id: DR-20, stands_in_for: N-26, statement: "Letter bodies live in the letters table; draft_ref = LTR-<uuid>. Edits create new versions."}
+  - {id: DR-21, stands_in_for: D-04, statement: "Source identifiers are resolved server-side from complaint_id; agents pass only complaint_id and source."}
+  - {id: DR-22, stands_in_for: D-19, statement: "Trigger = authenticated API call (single or batch); agents run sequentially; Evidence sources are queried sequentially."}
+  - {id: DR-23, stands_in_for: D-11, statement: "Escalate to Investigations is terminal in the demo. FOS/Internal Ombudsman mapping is not modelled."}
+  - {id: DR-24, stands_in_for: testing aid, statement: "Fault injection (source unavailable, MCP timeout, audit failure, schema-invalid output) is enabled only when DEMO_FAULT_INJECTION=true."}
+  - {id: DR-25, stands_in_for: N-19, statement: "Implementation-added. The Evidence handoff carries no category, so the mock hybrid-query server resolves the complaint category server-side from the stored Triage handoff of the same correlation_id when serving policy_rule requests. Agents never receive or infer it."}
+  - {id: DR-26, stands_in_for: D-04, statement: "Implementation-added. Evidence inconsistency = the same incident_ref appears in two or more sources with different event_date values. Records are compared by reference only; no content is read."}

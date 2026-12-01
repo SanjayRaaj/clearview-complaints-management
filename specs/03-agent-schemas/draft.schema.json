@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:clearview:complaints:schema:draft:0.1.0",
+  "title": "Draft Agent handoff (Draft -> Human Review / Dispatch)",
+  "description": "Output contract of the Draft Agent (ATS17-ATS22 per blueprint section 3.3.4; ownership of ATS21 and ATS22 is DERIVED, U-12). The 90% STP threshold, the vulnerable hard-stop, the >GBP150 mandatory review, brand voice, the three decision pathways and the Email/SMS/Push channels are CONFIRMED. Additional STP criteria (U-5), whether STP permits dispatch without human approval (U-5), dispatch status enumeration and hard-stop scope (U-13) are UNRESOLVED. This schema is one of four agent schemas; the briefing requires five and the fifth is NOT defined (decision D-01, BLOCKING). Annotations x-status use: CONFIRMED | DERIVED | UNRESOLVED | RECOMMENDED.",
+  "x-status": "RECOMMENDED",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "handoff_id",
+    "complaint_id",
+    "correlation_id",
+    "from_agent",
+    "to",
+    "status",
+    "timestamps",
+    "payload",
+    "confidence",
+    "evidence_refs",
+    "audit_refs",
+    "mcp_calls",
+    "flags",
+    "human_review_reasons"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0", "x-status": "RECOMMENDED" },
+    "handoff_id": { "type": "string", "minLength": 1, "x-status": "RECOMMENDED" },
+    "complaint_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier format is not defined in any source (see decisions N-09).",
+      "x-status": "UNRESOLVED"
+    },
+    "correlation_id": { "type": "string", "minLength": 1, "x-status": "RECOMMENDED" },
+    "from_agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id", "agent_run_id"],
+      "properties": {
+        "agent_id": { "const": "draft-agent", "x-status": "CONFIRMED" },
+        "agent_run_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "to": {
+      "enum": ["human_review", "dispatch"],
+      "description": "Destination of the handoff. 'dispatch' is permitted by this schema only when no review reason exists and STP is eligible; whether automatic dispatch without human approval is allowed for STP-eligible cases is UNRESOLVED (U-5) and must stay disabled until resolved.",
+      "x-status": "UNRESOLVED"
+    },
+    "status": { "$ref": "#/$defs/handoffStatus" },
+    "timestamps": { "$ref": "#/$defs/timestamps" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stp",
+        "letter",
+        "redress_package",
+        "hard_stops",
+        "human_review_required",
+        "decision_pathways_available",
+        "dispatch"
+      ],
+      "properties": {
+        "stp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["eligible", "confidence", "threshold"],
+          "properties": {
+            "eligible": {
+              "type": "boolean",
+              "description": "True only when confidence >= threshold (BR-03). Further criteria UNRESOLVED (U-5). STP eligibility never overrides hard-stops or mandatory review.",
+              "x-status": "UNRESOLVED"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Which upstream confidence is compared (intent, outcome or overall) is UNRESOLVED (U-5, U-6)."
+            },
+            "threshold": { "const": 0.9, "description": "90% expressed on the provisional 0-1 scale (U-6).", "x-status": "CONFIRMED" }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "confidence": { "exclusiveMaximum": 0.9 } }, "required": ["confidence"] },
+              "then": { "properties": { "eligible": { "const": false } } }
+            }
+          ]
+        },
+        "letter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["draft_ref", "tone"],
+          "properties": {
+            "draft_ref": { "type": "string", "minLength": 1, "description": "Reference to the stored draft letter text; the letter body is not embedded in the handoff." },
+            "tone": { "const": "empathic, legally precise, non-defensive", "x-status": "CONFIRMED" },
+            "grounding_refs": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "Context Studio references for brand voice or gold-standard examples, if used."
+            }
+          }
+        },
+        "redress_package": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["amount_gbp", "band", "required_authority", "analyst_override"],
+          "properties": {
+            "amount_gbp": { "type": "number", "minimum": 0 },
+            "band": { "enum": ["minor", "moderate", "severe", null], "x-status": "UNRESOLVED" },
+            "required_authority": { "enum": ["Analyst", "Lead", "Manager", null], "x-status": "UNRESOLVED" },
+            "analyst_override": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["applied"],
+              "description": "Reviewer override of AI redress requires a mandatory justification note (BR-14). Populated by the Workbench after review; applied is false at Draft time.",
+              "properties": {
+                "applied": { "type": "boolean" },
+                "justification_ref": { "type": "string", "minLength": 1 }
+              },
+              "allOf": [
+                {
+                  "if": { "properties": { "applied": { "const": true } }, "required": ["applied"] },
+                  "then": { "required": ["justification_ref"] }
+                }
+              ]
+            }
+          }
+        },
+        "hard_stops": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vulnerable_customer", "redress_above_150", "legal_threat", "fca_deadline_under_48h"],
+          "properties": {
+            "vulnerable_customer": { "type": "boolean", "description": "BR-01 (CONFIRMED).", "x-status": "CONFIRMED" },
+            "redress_above_150": { "type": "boolean", "description": "BR-02 (CONFIRMED). Re-checked by the Draft Agent from redress_package.amount_gbp.", "x-status": "CONFIRMED" },
+            "legal_threat": { "type": "boolean", "description": "Guardrail alert CONFIRMED (PDF-S4); required pipeline action UNRESOLVED (U-9). Treated as review-required (RECOMMENDED).", "x-status": "UNRESOLVED" },
+            "fca_deadline_under_48h": { "type": "boolean", "description": "Guardrail alert CONFIRMED (PDF-S4); deadline basis and required action UNRESOLVED (U-10). Treated as review-required (RECOMMENDED).", "x-status": "UNRESOLVED" }
+          }
+        },
+        "human_review_required": { "type": "boolean" },
+        "decision_pathways_available": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "enum": ["Approve & Dispatch", "Request Agent Re-triage", "Escalate to Investigations"] },
+          "x-status": "CONFIRMED"
+        },
+        "dispatch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "channel": { "enum": ["Email", "SMS", "Push"], "x-status": "CONFIRMED" },
+            "status": {
+              "enum": ["not_dispatched", "dispatched", "failed"],
+              "description": "Enumeration UNRESOLVED in sources (blueprint 4.6); values are RECOMMENDED.",
+              "x-status": "RECOMMENDED"
+            },
+            "notification_ref": { "type": "string", "minLength": 1 }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "status": { "const": "dispatched" } }, "required": ["status"] },
+              "then": { "required": ["channel", "notification_ref"] }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "description": "BR-02 re-check: redress_above_150 must equal amount_gbp > 150.",
+          "if": {
+            "properties": { "redress_package": { "properties": { "amount_gbp": { "exclusiveMinimum": 150 } }, "required": ["amount_gbp"] } },
+            "required": ["redress_package"]
+          },
+          "then": { "properties": { "hard_stops": { "properties": { "redress_above_150": { "const": true } } } } },
+          "else": { "properties": { "hard_stops": { "properties": { "redress_above_150": { "const": false } } } } }
+        },
+        {
+          "description": "Any hard-stop -> human_review_required.",
+          "if": {
+            "properties": {
+              "hard_stops": {
+                "anyOf": [
+                  { "properties": { "vulnerable_customer": { "const": true } }, "required": ["vulnerable_customer"] },
+                  { "properties": { "redress_above_150": { "const": true } }, "required": ["redress_above_150"] },
+                  { "properties": { "legal_threat": { "const": true } }, "required": ["legal_threat"] },
+                  { "properties": { "fca_deadline_under_48h": { "const": true } }, "required": ["fca_deadline_under_48h"] }
+                ]
+              }
+            },
+            "required": ["hard_stops"]
+          },
+          "then": { "properties": { "human_review_required": { "const": true } } }
+        },
+        {
+          "description": "STP not eligible -> human_review_required (derived from BR-03, blueprint H3).",
+          "if": {
+            "properties": { "stp": { "properties": { "eligible": { "const": false } }, "required": ["eligible"] } },
+            "required": ["stp"]
+          },
+          "then": { "properties": { "human_review_required": { "const": true } } }
+        }
+      ]
+    },
+    "confidence": { "$ref": "#/$defs/confidence" },
+    "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "audit_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "At least one audit ledger entry must exist before handoff; if the audit record cannot be written the case must not be dispatched (RECOMMENDED, blueprint 3.3.4)."
+    },
+    "mcp_calls": { "type": "array", "items": { "$ref": "#/$defs/mcpCall" } },
+    "flags": { "$ref": "#/$defs/flags" },
+    "human_review_reasons": { "$ref": "#/$defs/humanReviewReasons" },
+    "errors": { "$ref": "#/$defs/errors" }
+  },
+  "allOf": [
+    {
+      "description": "BR-01: vulnerable flag -> human_review destination, reason present, hard-stop true.",
+      "if": {
+        "properties": { "flags": { "properties": { "vulnerable": { "const": true } }, "required": ["vulnerable"] } },
+        "required": ["flags"]
+      },
+      "then": {
+        "properties": {
+          "to": { "const": "human_review" },
+          "human_review_reasons": { "contains": { "const": "vulnerable_customer" } },
+          "payload": { "properties": { "hard_stops": { "properties": { "vulnerable_customer": { "const": true } } } } }
+        }
+      }
+    },
+    {
+      "description": "Unknown vulnerability -> human_review destination (RECOMMENDED, blueprint H1).",
+      "if": {
+        "properties": { "human_review_reasons": { "contains": { "const": "vulnerability_undetermined" } } },
+        "required": ["human_review_reasons"]
+      },
+      "then": { "properties": { "to": { "const": "human_review" } } }
+    },
+    {
+      "description": "BR-02: redress above GBP150 -> human_review destination and reason.",
+      "if": {
+        "properties": {
+          "payload": {
+            "properties": { "hard_stops": { "properties": { "redress_above_150": { "const": true } }, "required": ["redress_above_150"] } },
+            "required": ["hard_stops"]
+          }
+        },
+        "required": ["payload"]
+      },
+      "then": {
+        "properties": {
+          "to": { "const": "human_review" },
+          "human_review_reasons": { "contains": { "const": "redress_above_150" } }
+        }
+      }
+    },
+    {
+      "description": "Legal threat -> human_review (RECOMMENDED pending U-9).",
+      "if": {
+        "properties": { "flags": { "properties": { "legal_threat": { "const": true } }, "required": ["legal_threat"] } },
+        "required": ["flags"]
+      },
+      "then": {
+        "properties": {
+          "to": { "const": "human_review" },
+          "human_review_reasons": { "contains": { "const": "legal_threat" } }
+        }
+      }
+    },
+    {
+      "description": "FCA deadline < 48h -> human_review (RECOMMENDED pending U-10).",
+      "if": {
+        "properties": { "flags": { "properties": { "fca_deadline_lt_48h": { "const": true } }, "required": ["fca_deadline_lt_48h"] } },
+        "required": ["flags"]
+      },
+      "then": {
+        "properties": {
+          "to": { "const": "human_review" },
+          "human_review_reasons": { "contains": { "const": "fca_deadline_lt_48h" } }
+        }
+      }
+    },
+    {
+      "description": "STP not eligible -> human_review destination with reason.",
+      "if": {
+        "properties": {
+          "payload": {
+            "properties": { "stp": { "properties": { "eligible": { "const": false } }, "required": ["eligible"] } },
+            "required": ["stp"]
+          }
+        },
+        "required": ["payload"]
+      },
+      "then": {
+        "properties": {
+          "to": { "const": "human_review" },
+          "human_review_reasons": { "contains": { "const": "stp_not_eligible" } }
+        }
+      }
+    },
+    {
+      "description": "Evidence gap or ambiguous policy -> human_review (RECOMMENDED, blueprint H4/H5).",
+      "if": {
+        "properties": {
+          "human_review_reasons": {
+            "anyOf": [
+              { "contains": { "const": "evidence_gap" } },
+              { "contains": { "const": "policy_ambiguous" } },
+              { "contains": { "const": "authority_unresolved" } },
+              { "contains": { "const": "agent_or_tool_failure" } }
+            ]
+          }
+        },
+        "required": ["human_review_reasons"]
+      },
+      "then": { "properties": { "to": { "const": "human_review" } } }
+    },
+    {
+      "description": "Destination 'dispatch' requires STP eligibility, no review required, and no review reasons (U-5 pending).",
+      "if": {
+        "properties": { "to": { "const": "dispatch" } },
+        "required": ["to"]
+      },
+      "then": {
+        "properties": {
+          "human_review_reasons": { "maxItems": 0 },
+          "payload": {
+            "properties": {
+              "human_review_required": { "const": false },
+              "stp": { "properties": { "eligible": { "const": true } } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "Destination 'human_review' requires human_review_required true.",
+      "if": {
+        "properties": { "to": { "const": "human_review" } },
+        "required": ["to"]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "properties": {
+              "human_review_required": { "const": true },
+              "dispatch": { "properties": { "status": { "const": "not_dispatched" } } }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Scale 0-1 adopted provisionally; briefing does not define the scale (U-6).",
+      "x-status": "UNRESOLVED"
+    },
+    "handoffStatus": {
+      "enum": ["completed", "completed_with_gaps", "failed"],
+      "description": "Status enumeration is not defined in any source (blueprint 4.2); values are RECOMMENDED.",
+      "x-status": "RECOMMENDED"
+    },
+    "timestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["received_at", "completed_at", "handoff_at"],
+      "properties": {
+        "received_at": { "type": "string", "format": "date-time" },
+        "completed_at": { "type": "string", "format": "date-time" },
+        "handoff_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "mcpCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "call_ref"],
+      "properties": {
+        "tool": {
+          "enum": ["secure-query-executor", "context-broker-hybrid-query", "notification-service", "audit-logger"],
+          "x-status": "CONFIRMED"
+        },
+        "call_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vulnerable", "legal_threat", "fca_deadline_lt_48h"],
+      "description": "PDF-S4 auto-triggered guardrails. Carried unchanged through every handoff.",
+      "properties": {
+        "vulnerable": { "type": "boolean" },
+        "legal_threat": { "type": "boolean" },
+        "fca_deadline_lt_48h": { "type": "boolean" }
+      }
+    },
+    "humanReviewReasons": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "vulnerable_customer",
+          "vulnerability_undetermined",
+          "redress_above_150",
+          "stp_not_eligible",
+          "evidence_gap",
+          "policy_ambiguous",
+          "authority_unresolved",
+          "legal_threat",
+          "fca_deadline_lt_48h",
+          "agent_or_tool_failure"
+        ]
+      },
+      "description": "vulnerable_customer and redress_above_150 are CONFIRMED rules (BR-01, BR-02). Remaining values are RECOMMENDED fail-safes from blueprint section 6.",
+      "x-status": "RECOMMENDED"
+    },
+    "errors": {
+      "type": "array",
+      "description": "Generic error codes only. No stack traces, connection strings or system detail.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code"],
+        "properties": {
+          "code": { "type": "string", "minLength": 1 },
+          "detail_ref": { "type": "string" }
+        }
+      }
+    }
+  }
+}

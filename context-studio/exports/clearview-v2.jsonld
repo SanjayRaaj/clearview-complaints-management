@@ -1,0 +1,1959 @@
+{
+  "@graph": [
+    {
+      "id": "eaef:clearview-complaints/agent/draft-agent",
+      "name": "Draft Agent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/mcp-tool/notification-service",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/operation/ats18-draft-resolution-letter",
+        "eaef:clearview-complaints/operation/ats19-package-redress-decision",
+        "eaef:clearview-complaints/operation/ats20-build-audit-trail-record",
+        "eaef:clearview-complaints/operation/ats21-submit-for-human-review",
+        "eaef:clearview-complaints/operation/ats22-dispatch-resolution-to-customer"
+      ],
+      "attributes": {
+        "agentId": "eaef:clearview-complaints/agent/draft-agent"
+      },
+      "description": "Draft resolution letter, package redress decision, build audit trail, submit for human review, and dispatch approved resolution.",
+      "entityClass": "Agent",
+      "identityKey": "agentId",
+      "semanticType": "Agent"
+    },
+    {
+      "id": "eaef:clearview-complaints/agent/evidence-agent",
+      "name": "Evidence Agent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/mcp-tool/secure-query-executor",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/operation/ats7-query-transaction-history-from-t24",
+        "eaef:clearview-complaints/operation/ats8-retrieve-card-dispute-records-from-cams",
+        "eaef:clearview-complaints/operation/ats9-retrieve-crm-case-history-from-salesforce",
+        "eaef:clearview-complaints/operation/ats10-retrieve-call-transcripts-from-verint",
+        "eaef:clearview-complaints/operation/ats11-compile-evidence-package",
+        "eaef:clearview-complaints/system-of-record/temenos-t24-cbs",
+        "eaef:clearview-complaints/system-of-record/fiscams",
+        "eaef:clearview-complaints/system-of-record/salesforce-fsccrm",
+        "eaef:clearview-complaints/system-of-record/verint-ivr"
+      ],
+      "attributes": {
+        "agentId": "eaef:clearview-complaints/agent/evidence-agent"
+      },
+      "description": "Gather evidence from all source systems and compile structured evidence package for investigation.",
+      "entityClass": "Agent",
+      "identityKey": "agentId",
+      "semanticType": "Agent"
+    },
+    {
+      "id": "eaef:clearview-complaints/agent/policy-agent",
+      "name": "Policy Agent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+        "eaef:clearview-complaints/mcp-tool/secure-query-executor",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules",
+        "eaef:clearview-complaints/operation/ats13-calculate-redress-amount",
+        "eaef:clearview-complaints/operation/ats14-adjudicate-liability",
+        "eaef:clearview-complaints/operation/ats15-search-complaint-precedents",
+        "eaef:clearview-complaints/operation/ats16-cross-check-sops",
+        "eaef:clearview-complaints/operation/ats17-determine-stp-eligibility"
+      ],
+      "attributes": {
+        "agentId": "eaef:clearview-complaints/agent/policy-agent"
+      },
+      "description": "Match FCA DISP rules, calculate redress, adjudicate liability, search precedents, and cross-check SOPs.",
+      "entityClass": "Agent",
+      "identityKey": "agentId",
+      "semanticType": "Agent"
+    },
+    {
+      "id": "eaef:clearview-complaints/agent/triage-agent",
+      "name": "Triage Agent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/operation/ats1-receive-complaint-intake",
+        "eaef:clearview-complaints/operation/ats2-extract-complaint-intent",
+        "eaef:clearview-complaints/operation/ats3-assign-priority-and-sla",
+        "eaef:clearview-complaints/operation/ats4-detect-vulnerability-indicators",
+        "eaef:clearview-complaints/operation/ats5-score-complaint-sentiment",
+        "eaef:clearview-complaints/operation/ats6-route-complaint-to-handler"
+      ],
+      "attributes": {
+        "agentId": "eaef:clearview-complaints/agent/triage-agent"
+      },
+      "description": "Extract complaint intent, assign priority and SLA, detect vulnerability, score sentiment, and route complaint to appropriate handler.",
+      "entityClass": "Agent",
+      "identityKey": "agentId",
+      "semanticType": "Agent"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/audit-record",
+      "name": "Audit Record",
+      "type": "Entity",
+      "attributes": {
+        "auditRecordId": "eaef:clearview-complaints/business-object/audit-record"
+      },
+      "description": "Tamper-proof audit trail record capturing all agent reasoning traces, MCP tool calls, data sources cited, FCA rule references, human review decisions, and timestamps across all 22 atomic steps.",
+      "entityClass": "BusinessObject",
+      "identityKey": "auditRecordId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/bank-product",
+      "name": "Bank Product",
+      "type": "Entity",
+      "attributes": {
+        "bankProductId": "eaef:clearview-complaints/business-object/bank-product",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "Clearview Retail Bank product offering: Current Accounts, Savings, Mortgages, Credit Cards, Personal Loans, SME Banking, Wealth Management.",
+      "entityClass": "BusinessObject",
+      "identityKey": "bankProductId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint",
+      "name": "Complaint",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/complaint-category",
+        "eaef:clearview-complaints/business-object/complaint-channel",
+        "eaef:clearview-complaints/business-object/complaint-priority",
+        "eaef:clearview-complaints/business-object/service-level",
+        "eaef:clearview-complaints/business-object/evidence-package",
+        "eaef:clearview-complaints/business-object/policy-assessment",
+        "eaef:clearview-complaints/business-object/redress-decision",
+        "eaef:clearview-complaints/business-object/vulnerability-assessment",
+        "eaef:clearview-complaints/business-object/resolution-letter",
+        "eaef:clearview-complaints/business-object/audit-record",
+        "eaef:clearview-complaints/business-object/stpassessment",
+        "eaef:clearview-complaints/business-object/bank-product"
+      ],
+      "attributes": {
+        "complaintId": "eaef:clearview-complaints/business-object/complaint",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "monthlyComplaintVolumeQualifier": "more than",
+        "manualEvidenceGatheringTimeQualifier": "more than"
+      },
+      "description": "A formal customer complaint received through any channel (Branch 22%, Call Centre 34%, Mobile App 21%, Email 14%, Social Media 9%) requiring investigation and resolution under FCA DISP rules. Clearview Retail Bank processes 50,000+ complaints per month.",
+      "entityClass": "BusinessObject",
+      "identityKey": "complaintId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint-category",
+      "name": "Complaint Category",
+      "type": "Entity",
+      "attributes": {
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "complaintCategoryId": "eaef:clearview-complaints/business-object/complaint-category"
+      },
+      "description": "Classification of complaint type into one of six categories with documented volume percentages: Duplicate charges and wrong fees (28%), ATM and payment failures (22%), Unauthorised transactions (18%), Mortgage and loan disputes (15%), Account closure and switching (10%), Data and privacy concerns (7%).",
+      "entityClass": "BusinessObject",
+      "identityKey": "complaintCategoryId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint-channel",
+      "name": "Complaint Channel",
+      "type": "Entity",
+      "attributes": {
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "complaintChannelId": "eaef:clearview-complaints/business-object/complaint-channel"
+      },
+      "description": "Channel through which complaint was received: Branch (22%), Call Centre (34%), Mobile App (21%), Email (14%), Social Media (9%).",
+      "entityClass": "BusinessObject",
+      "identityKey": "complaintChannelId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint-precedent",
+      "name": "Complaint Precedent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/fosoutcome"
+      ],
+      "attributes": {
+        "precedentId": "eaef:clearview-complaints/business-object/complaint-precedent",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "Historical complaint decision from 3-year anonymised archive. 2,400 upheld cases with ruling rationale indexed. Includes FOS appeal outcomes and high-risk merchant associations.",
+      "entityClass": "BusinessObject",
+      "identityKey": "precedentId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint-priority",
+      "name": "Complaint Priority",
+      "type": "Entity",
+      "attributes": {
+        "slaUnit": "hours",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "complaintPriorityId": "eaef:clearview-complaints/business-object/complaint-priority"
+      },
+      "description": "Priority classification determining SLA tier: P1 Urgent (4 hours), P2 High (24 hours), P3 Normal (72 hours).",
+      "entityClass": "BusinessObject",
+      "identityKey": "complaintPriorityId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/consumer-duty-outcome",
+      "name": "Consumer Duty Outcome",
+      "type": "Entity",
+      "attributes": {
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "consumerDutyOutcomeId": "eaef:clearview-complaints/business-object/consumer-duty-outcome"
+      },
+      "description": "One of four FCA Consumer Duty outcomes including vulnerable customer protection. Consumer Duty requires firms to deliver good outcomes for retail customers.",
+      "entityClass": "BusinessObject",
+      "identityKey": "consumerDutyOutcomeId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/customer",
+      "name": "Customer",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/complaint",
+        "eaef:clearview-complaints/business-object/customer-tier"
+      ],
+      "attributes": {
+        "customerId": "eaef:clearview-complaints/business-object/customer"
+      },
+      "description": "A Clearview Retail Bank customer from the 3.2 million customer base across Standard, Premier, Wealth, and SME tiers who has submitted a complaint.",
+      "entityClass": "BusinessObject",
+      "identityKey": "customerId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/customer-tier",
+      "name": "Customer Tier",
+      "type": "Entity",
+      "attributes": {
+        "customerTierId": "eaef:clearview-complaints/business-object/customer-tier",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "Customer segmentation tiers referenced in the capstone briefing: Standard, Premier, Wealth, and SME. The briefing does not specify tier-specific service-level rules.",
+      "entityClass": "BusinessObject",
+      "identityKey": "customerTierId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/delegated-authority",
+      "name": "Delegated Authority",
+      "type": "Entity",
+      "attributes": {
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "authorityCurrency": "GBP",
+        "delegatedAuthorityId": "eaef:clearview-complaints/business-object/delegated-authority"
+      },
+      "description": "Approval authority limits by role: Analyst £50, Lead £250, Manager £1,000. Mandatory human review for redress greater than £150 is a separate control that cannot be overridden by authority limits.",
+      "entityClass": "BusinessObject",
+      "identityKey": "delegatedAuthorityId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/evidence-package",
+      "name": "Evidence Package",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/high-risk-merchant"
+      ],
+      "attributes": {
+        "evidencePackageId": "eaef:clearview-complaints/business-object/evidence-package"
+      },
+      "description": "Compiled evidence from Temenos T24 (transactions, balances, fees), FIS CAMS (card disputes, chargebacks), Salesforce FSC CRM (case history, interactions, KYC), and Verint IVR (call recordings, transcripts) supporting complaint investigation.",
+      "entityClass": "BusinessObject",
+      "identityKey": "evidencePackageId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/fosoutcome",
+      "name": "FOS Outcome",
+      "type": "Entity",
+      "attributes": {
+        "intendedUse": "Appeal-outcome purpose",
+        "fosOutcomeId": "eaef:clearview-complaints/business-object/fosoutcome",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "Financial Ombudsman Service appeal outcome with implications for Clearview bank policy. Part of the 3-year historical precedent archive.",
+      "entityClass": "BusinessObject",
+      "identityKey": "fosOutcomeId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/high-risk-merchant",
+      "name": "High Risk Merchant",
+      "type": "Entity",
+      "attributes": {
+        "merchantId": "eaef:clearview-complaints/business-object/high-risk-merchant",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "Merchant identifier associated with chargeback clusters from historical analysis. Used in evidence gathering and precedent search.",
+      "entityClass": "BusinessObject",
+      "identityKey": "merchantId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/policy-assessment",
+      "name": "Policy Assessment",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/regulatory-rule",
+        "eaef:clearview-complaints/business-object/complaint-precedent",
+        "eaef:clearview-complaints/business-object/consumer-duty-outcome"
+      ],
+      "attributes": {
+        "policyAssessmentId": "eaef:clearview-complaints/business-object/policy-assessment"
+      },
+      "description": "FCA DISP rule matching result including applicable rules (DISP 1.4, DISP 1.6), redress calculation basis, liability determination (Uphold, Partial Uphold, Reject), SOP cross-check, and precedent references.",
+      "entityClass": "BusinessObject",
+      "identityKey": "policyAssessmentId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/redress-decision",
+      "name": "Redress Decision",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/delegated-authority"
+      ],
+      "attributes": {
+        "currency": "GBP",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "redressDecisionId": "eaef:clearview-complaints/business-object/redress-decision",
+        "mandatoryHumanReviewOperator": ">"
+      },
+      "description": "Redress determination including amount, category (Minor £25, Moderate £200, Severe £500), approval authority required, and justification. Mandatory human review for redress greater than £150.",
+      "entityClass": "BusinessObject",
+      "identityKey": "redressDecisionId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/regulatory-rule",
+      "name": "Regulatory Rule",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/complaint"
+      ],
+      "attributes": {
+        "deadline_unit": "string",
+        "deadline_value": "integer",
+        "rule_reference": "string",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "requirement_name": "string"
+      },
+      "description": "Regulatory reference node for FCA DISP 1.4 (three-day Summary Resolution Communication), FCA DISP 1.6 (eight-week final response deadline), and FCA Consumer Duty (four outcomes, including vulnerable-customer protection). The briefing identifies the PRA as a regulator but does not provide specific PRA rule text in this capstone source.",
+      "entityClass": "BusinessObject",
+      "identityKey": "rule_reference",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-4-summary-resolution-communication",
+      "name": "FCA DISP 1.4 - Summary Resolution Communication",
+      "type": "Entity",
+      "belongsTo": [
+        "eaef:clearview-complaints/business-object/regulatory-rule"
+      ],
+      "attributes": {
+        "NODE_IS": "Regulatory_Rule",
+        "deadline_unit": "days",
+        "rule_reference": "FCA DISP 1.4",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "requirement_name": "Summary Resolution Communication"
+      },
+      "description": "Regulatory rule instance for FCA DISP 1.4 Summary Resolution Communication deadline as referenced in the capstone briefing source.",
+      "entityClass": "BusinessObject",
+      "identityKey": "rule_reference",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-6-statutory-final-response",
+      "name": "FCA DISP 1.6 - Statutory Final Response",
+      "type": "Entity",
+      "belongsTo": [
+        "eaef:clearview-complaints/business-object/regulatory-rule"
+      ],
+      "attributes": {
+        "NODE_IS": "Regulatory_Rule",
+        "deadline_unit": "weeks",
+        "rule_reference": "FCA DISP 1.6",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "requirement_name": "Statutory Final Response"
+      },
+      "description": "Regulatory rule instance for FCA DISP 1.6 Statutory Final Response deadline as referenced in the capstone briefing source.",
+      "entityClass": "BusinessObject",
+      "identityKey": "rule_reference",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/resolution-letter",
+      "name": "Resolution Letter",
+      "type": "Entity",
+      "attributes": {
+        "resolutionLetterId": "eaef:clearview-complaints/business-object/resolution-letter"
+      },
+      "description": "AI-drafted customer resolution letter using Clearview's brand voice: empathic, legally precise, non-defensive. Includes outcome, redress amount, FCA rule citations, and right to FOS referral.",
+      "entityClass": "BusinessObject",
+      "identityKey": "resolutionLetterId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/service-level",
+      "name": "Service Level",
+      "type": "Entity",
+      "attributes": {
+        "serviceLevelId": "eaef:clearview-complaints/business-object/service-level"
+      },
+      "description": "SLA definition and deadline tracking for complaint resolution. Includes FCA DISP 1.4 (3-day Summary Resolution Communication) and FCA DISP 1.6 (8-week final response deadline).",
+      "entityClass": "BusinessObject",
+      "identityKey": "serviceLevelId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/stpassessment",
+      "name": "STP Assessment",
+      "type": "Entity",
+      "attributes": {
+        "confidenceUnit": "percent",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "stpAssessmentId": "eaef:clearview-complaints/business-object/stpassessment",
+        "thresholdMeaning": "Auto-recommendation eligible",
+        "confidenceThresholdOperator": ">="
+      },
+      "description": "Straight-Through Processing eligibility assessment. Threshold: at least 90% confidence. Other conditions mentioned in prior narrative are not asserted as additional source facts here unless independently documented.",
+      "entityClass": "BusinessObject",
+      "identityKey": "stpAssessmentId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/vulnerability-assessment",
+      "name": "Vulnerability Assessment",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/consumer-duty-outcome"
+      ],
+      "attributes": {
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "vulnerabilityAssessmentId": "eaef:clearview-complaints/business-object/vulnerability-assessment"
+      },
+      "description": "Assessment of customer vulnerability using the 13 vulnerability markers/categories referenced in the capstone briefing. The briefing does not enumerate their individual names. Approximately 14% of complaints involve vulnerable customers. The project blueprint specifies a mandatory human-review hard-stop for positive detection.",
+      "entityClass": "BusinessObject",
+      "identityKey": "vulnerabilityAssessmentId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-process/agentic-complaints-management-for-clearview-retail-bank",
+      "name": "Agentic Complaints Management for Clearview Retail Bank process",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/operation/ats1-receive-complaint-intake",
+        "eaef:clearview-complaints/operation/ats2-extract-complaint-intent",
+        "eaef:clearview-complaints/operation/ats3-assign-priority-and-sla",
+        "eaef:clearview-complaints/operation/ats4-detect-vulnerability-indicators",
+        "eaef:clearview-complaints/operation/ats5-score-complaint-sentiment",
+        "eaef:clearview-complaints/operation/ats6-route-complaint-to-handler",
+        "eaef:clearview-complaints/operation/ats7-query-transaction-history-from-t24",
+        "eaef:clearview-complaints/operation/ats8-retrieve-card-dispute-records-from-cams",
+        "eaef:clearview-complaints/operation/ats9-retrieve-crm-case-history-from-salesforce",
+        "eaef:clearview-complaints/operation/ats10-retrieve-call-transcripts-from-verint",
+        "eaef:clearview-complaints/operation/ats11-compile-evidence-package",
+        "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules",
+        "eaef:clearview-complaints/operation/ats13-calculate-redress-amount",
+        "eaef:clearview-complaints/operation/ats14-adjudicate-liability",
+        "eaef:clearview-complaints/operation/ats15-search-complaint-precedents",
+        "eaef:clearview-complaints/operation/ats16-cross-check-sops",
+        "eaef:clearview-complaints/operation/ats17-determine-stp-eligibility",
+        "eaef:clearview-complaints/operation/ats18-draft-resolution-letter",
+        "eaef:clearview-complaints/operation/ats19-package-redress-decision",
+        "eaef:clearview-complaints/operation/ats20-build-audit-trail-record",
+        "eaef:clearview-complaints/operation/ats21-submit-for-human-review",
+        "eaef:clearview-complaints/operation/ats22-dispatch-resolution-to-customer"
+      ],
+      "attributes": {
+        "processId": "eaef:clearview-complaints/business-process/agentic-complaints-management-for-clearview-retail-bank"
+      },
+      "description": "Business process defined by the atomic thinking step register for Agentic Complaints Management for Clearview Retail Bank.",
+      "identityKey": "processId",
+      "semanticType": "BusinessProcess"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules",
+      "name": "ATS12 Match FCA DISP Rules",
+      "type": "Entity",
+      "stepId": [
+        "ATS12"
+      ],
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/regulatory-rule",
+        "eaef:clearview-complaints/business-object/complaint",
+        "eaef:clearview-complaints/business-object/service-level",
+        "eaef:clearview-complaints/control/step-ats12-amber",
+        "eaef:clearview-complaints/hitl-checkpoint/step-ats12",
+        "eaef:clearview-complaints/agent/policy-agent",
+        "eaef:clearview-complaints/role/compliance-officer",
+        "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/business-rule/step-ats12",
+        "eaef:clearview-complaints/ontology/implementation",
+        "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-4-summary-resolution-communication",
+        "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-6-statutory-final-response"
+      ],
+      "attributes": {
+        "operationId": "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules"
+      },
+      "description": "AI matching of complaint facts and evidence against FCA DISP 1.4 (3-day SRC) and FCA DISP 1.6 (8-week final response) rules, plus FCA Consumer Duty four outcomes.",
+      "identityKey": "operationId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/ontology/implementation",
+      "name": "Agentic Complaints Management for Clearview Retail Bank implementation ontology",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/agent/draft-agent",
+        "eaef:clearview-complaints/agent/evidence-agent",
+        "eaef:clearview-complaints/agent/policy-agent",
+        "eaef:clearview-complaints/agent/triage-agent",
+        "eaef:clearview-complaints/business-rule/step-ats11",
+        "eaef:clearview-complaints/business-rule/step-ats12",
+        "eaef:clearview-complaints/business-rule/step-ats13",
+        "eaef:clearview-complaints/business-rule/step-ats14",
+        "eaef:clearview-complaints/business-rule/step-ats15",
+        "eaef:clearview-complaints/business-rule/step-ats17",
+        "eaef:clearview-complaints/business-rule/step-ats18",
+        "eaef:clearview-complaints/business-rule/step-ats2",
+        "eaef:clearview-complaints/business-rule/step-ats21",
+        "eaef:clearview-complaints/business-rule/step-ats3",
+        "eaef:clearview-complaints/business-rule/step-ats4",
+        "eaef:clearview-complaints/business-rule/step-ats5",
+        "eaef:clearview-complaints/data-product/audit-trail-dataset",
+        "eaef:clearview-complaints/data-product/complaint-intake-record",
+        "eaef:clearview-complaints/data-product/complaint-resolution-record",
+        "eaef:clearview-complaints/data-product/customer-profile-snapshot",
+        "eaef:clearview-complaints/data-product/precedent-decision-archive",
+        "eaef:clearview-complaints/data-product/regulatory-compliance-dataset",
+        "eaef:clearview-complaints/data-product/transaction-evidence-set",
+        "eaef:clearview-complaints/data-product/vulnerability-assessment-record",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+        "eaef:clearview-complaints/mcp-tool/notification-service",
+        "eaef:clearview-complaints/mcp-tool/secure-query-executor",
+        "eaef:clearview-complaints/role/complaints-analyst",
+        "eaef:clearview-complaints/role/complaints-operations",
+        "eaef:clearview-complaints/role/compliance-office",
+        "eaef:clearview-complaints/role/compliance-officer",
+        "eaef:clearview-complaints/role/customer-data-office",
+        "eaef:clearview-complaints/role/evidence-operations",
+        "eaef:clearview-complaints/role/legal-and-compliance",
+        "eaef:clearview-complaints/role/risk-and-compliance",
+        "eaef:clearview-complaints/role/senior-analyst",
+        "eaef:clearview-complaints/role/senior-manager",
+        "eaef:clearview-complaints/role/supervisor",
+        "eaef:clearview-complaints/role/team-lead-or-manager",
+        "eaef:clearview-complaints/role/vulnerability-specialist",
+        "eaef:clearview-complaints/role/vulnerability-team",
+        "eaef:clearview-complaints/system-of-record/fiscams",
+        "eaef:clearview-complaints/system-of-record/postgre-sql",
+        "eaef:clearview-complaints/system-of-record/salesforce-fsccrm",
+        "eaef:clearview-complaints/system-of-record/temenos-t24-cbs",
+        "eaef:clearview-complaints/system-of-record/verint-ivr",
+        "eaef:clearview-complaints/operation/ats1-receive-complaint-intake",
+        "eaef:clearview-complaints/operation/ats10-retrieve-call-transcripts-from-verint",
+        "eaef:clearview-complaints/operation/ats11-compile-evidence-package",
+        "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules",
+        "eaef:clearview-complaints/operation/ats13-calculate-redress-amount",
+        "eaef:clearview-complaints/operation/ats14-adjudicate-liability",
+        "eaef:clearview-complaints/operation/ats15-search-complaint-precedents",
+        "eaef:clearview-complaints/operation/ats16-cross-check-sops",
+        "eaef:clearview-complaints/operation/ats17-determine-stp-eligibility",
+        "eaef:clearview-complaints/operation/ats18-draft-resolution-letter",
+        "eaef:clearview-complaints/operation/ats19-package-redress-decision",
+        "eaef:clearview-complaints/operation/ats2-extract-complaint-intent",
+        "eaef:clearview-complaints/operation/ats20-build-audit-trail-record",
+        "eaef:clearview-complaints/operation/ats21-submit-for-human-review",
+        "eaef:clearview-complaints/operation/ats22-dispatch-resolution-to-customer",
+        "eaef:clearview-complaints/operation/ats3-assign-priority-and-sla",
+        "eaef:clearview-complaints/operation/ats4-detect-vulnerability-indicators",
+        "eaef:clearview-complaints/operation/ats5-score-complaint-sentiment",
+        "eaef:clearview-complaints/operation/ats6-route-complaint-to-handler",
+        "eaef:clearview-complaints/operation/ats7-query-transaction-history-from-t24",
+        "eaef:clearview-complaints/operation/ats8-retrieve-card-dispute-records-from-cams",
+        "eaef:clearview-complaints/operation/ats9-retrieve-crm-case-history-from-salesforce"
+      ],
+      "attributes": {
+        "ontologyModuleId": "eaef:clearview-complaints/ontology/implementation"
+      },
+      "description": "Build-time and runtime implementation model grounded in the blueprint.",
+      "identityKey": "ontologyModuleId",
+      "semanticType": "ImplementationOntology"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/company-profile",
+      "name": "Clearview Retail Bank plc Company Profile",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/bank-product",
+        "eaef:clearview-complaints/business-object/customer-tier",
+        "eaef:clearview-complaints/business-object/delegated-authority"
+      ],
+      "attributes": {
+        "ticker": "CLVW",
+        "headquarters": "Edinburgh, UK",
+        "stockExchange": "London Stock Exchange",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "companyProfileId": "eaef:clearview-complaints/business-object/company-profile"
+      },
+      "description": "Company profile of Clearview Retail Bank plc as documented in the capstone briefing.",
+      "entityClass": "BusinessObject",
+      "identityKey": "companyProfileId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/system-of-record/temenos-t24-cbs",
+      "name": "Temenos T24 Core Banking",
+      "type": "Entity",
+      "attributes": {
+        "systemId": "eaef:clearview-complaints/system-of-record/temenos-t24-cbs",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "Core banking system identified in the capstone briefing; the briefing lists balances, overdraft and fee ledger as available data domains.",
+      "entityClass": "SystemOfRecord",
+      "identityKey": "systemId",
+      "semanticType": "SystemOfRecord"
+    },
+    {
+      "id": "eaef:clearview-complaints/system-of-record/fiscams",
+      "name": "FIS CAMS",
+      "type": "Entity",
+      "attributes": {
+        "systemId": "eaef:clearview-complaints/system-of-record/fiscams",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "Card system identified in the capstone briefing; the briefing lists debit and credit authorisations and chargebacks.",
+      "entityClass": "SystemOfRecord",
+      "identityKey": "systemId",
+      "semanticType": "SystemOfRecord"
+    },
+    {
+      "id": "eaef:clearview-complaints/system-of-record/salesforce-fsccrm",
+      "name": "Salesforce FSC CRM",
+      "type": "Entity",
+      "attributes": {
+        "systemId": "eaef:clearview-complaints/system-of-record/salesforce-fsccrm",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "CRM system identified in the capstone briefing; the briefing lists case history, interaction log and KYC.",
+      "entityClass": "SystemOfRecord",
+      "identityKey": "systemId",
+      "semanticType": "SystemOfRecord"
+    },
+    {
+      "id": "eaef:clearview-complaints/system-of-record/verint-ivr",
+      "name": "Verint IVR",
+      "type": "Entity",
+      "attributes": {
+        "systemId": "eaef:clearview-complaints/system-of-record/verint-ivr",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "IVR system identified in the capstone briefing; the briefing lists call recordings and speech-to-text transcripts.",
+      "entityClass": "SystemOfRecord",
+      "identityKey": "systemId",
+      "semanticType": "SystemOfRecord"
+    },
+    {
+      "id": "eaef:clearview-complaints/system-of-record/postgre-sql",
+      "name": "PostgreSQL MCP Data Layer",
+      "type": "Entity",
+      "attributes": {
+        "systemId": "eaef:clearview-complaints/system-of-record/postgre-sql",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "Postgres MCP schema containing normalised complaint and resolution tables, as specified in the capstone briefing.",
+      "entityClass": "SystemOfRecord",
+      "identityKey": "systemId",
+      "semanticType": "SystemOfRecord"
+    },
+    {
+      "id": "eaef:clearview-complaints/api-resource/accounts",
+      "name": "Accounts API",
+      "type": "Entity",
+      "attributes": {
+        "protocol": "REST",
+        "endpointPath": "/accounts",
+        "apiResourceId": "eaef:clearview-complaints/api-resource/accounts",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "REST API resource path explicitly listed in the capstone briefing.",
+      "entityClass": "APIResource",
+      "identityKey": "apiResourceId",
+      "semanticType": "APIResource"
+    },
+    {
+      "id": "eaef:clearview-complaints/api-resource/transactions",
+      "name": "Transactions API",
+      "type": "Entity",
+      "attributes": {
+        "protocol": "REST",
+        "endpointPath": "/transactions",
+        "apiResourceId": "eaef:clearview-complaints/api-resource/transactions",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "REST API resource path explicitly listed in the capstone briefing.",
+      "entityClass": "APIResource",
+      "identityKey": "apiResourceId",
+      "semanticType": "APIResource"
+    },
+    {
+      "id": "eaef:clearview-complaints/api-resource/cards",
+      "name": "Cards API",
+      "type": "Entity",
+      "attributes": {
+        "protocol": "REST",
+        "endpointPath": "/cards",
+        "apiResourceId": "eaef:clearview-complaints/api-resource/cards",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "REST API resource path explicitly listed in the capstone briefing.",
+      "entityClass": "APIResource",
+      "identityKey": "apiResourceId",
+      "semanticType": "APIResource"
+    },
+    {
+      "id": "eaef:clearview-complaints/api-resource/customers",
+      "name": "Customers API",
+      "type": "Entity",
+      "attributes": {
+        "protocol": "REST",
+        "endpointPath": "/customers",
+        "apiResourceId": "eaef:clearview-complaints/api-resource/customers",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "REST API resource path explicitly listed in the capstone briefing.",
+      "entityClass": "APIResource",
+      "identityKey": "apiResourceId",
+      "semanticType": "APIResource"
+    },
+    {
+      "id": "eaef:clearview-complaints/mcp-tool/secure-query-executor",
+      "name": "Secure Query Executor",
+      "type": "Entity",
+      "attributes": {
+        "mcpToolId": "eaef:clearview-complaints/mcp-tool/secure-query-executor",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "MCP tool shown for Postgres / T24 secure query execution.",
+      "entityClass": "MCPTool",
+      "identityKey": "mcpToolId",
+      "semanticType": "MCPTool"
+    },
+    {
+      "id": "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+      "name": "Context Broker Hybrid Query",
+      "type": "Entity",
+      "attributes": {
+        "mcpToolId": "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "MCP tool shown for vector and graph hybrid queries.",
+      "entityClass": "MCPTool",
+      "identityKey": "mcpToolId",
+      "semanticType": "MCPTool"
+    },
+    {
+      "id": "eaef:clearview-complaints/mcp-tool/notification-service",
+      "name": "Notification Service",
+      "type": "Entity",
+      "attributes": {
+        "mcpToolId": "eaef:clearview-complaints/mcp-tool/notification-service",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "MCP tool shown for Email / SMS / Push notifications.",
+      "entityClass": "MCPTool",
+      "identityKey": "mcpToolId",
+      "semanticType": "MCPTool"
+    },
+    {
+      "id": "eaef:clearview-complaints/mcp-tool/audit-logger",
+      "name": "Audit Logger",
+      "type": "Entity",
+      "attributes": {
+        "mcpToolId": "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "MCP tool shown as a tamper-proof ledger.",
+      "entityClass": "MCPTool",
+      "identityKey": "mcpToolId",
+      "semanticType": "MCPTool"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/seasonal-complaint-pattern",
+      "name": "Seasonal Complaint Pattern",
+      "type": "Entity",
+      "attributes": {
+        "patternId": "eaef:clearview-complaints/business-object/seasonal-complaint-pattern",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "The capstone briefing identifies a December/January complaint-volume surge of 40%.",
+      "entityClass": "BusinessObject",
+      "identityKey": "patternId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/gold-standard-example-collection",
+      "name": "Agent Gold-Standard Examples",
+      "type": "Entity",
+      "attributes": {
+        "intendedUse": "Few-shot contract seeding",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "exampleCollectionId": "eaef:clearview-complaints/business-object/gold-standard-example-collection"
+      },
+      "description": "Gold-standard examples identified in the capstone briefing for few-shot contract seeding; individual examples are not supplied in the briefing.",
+      "entityClass": "BusinessObject",
+      "identityKey": "exampleCollectionId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/change-report/fdu-aiis-v2-1-targeted-enrichment",
+      "name": "Change Report - FDU-AIIS Capstone Student Briefing v2.1 targeted enrichment",
+      "type": "Entity",
+      "attributes": {
+        "changeReportId": "eaef:clearview-complaints/change-report/fdu-aiis-v2-1-targeted-enrichment",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "persistenceNote": "This output is a generated JSON-LD update. Persistence in the saved Knowledge Graph cannot be verified from the provided context."
+      },
+      "description": "Targeted enrichment change report for applying structured attributes from FDU-AIIS Capstone Student Briefing v2.1 without creating duplicate entities.",
+      "entityClass": "ChangeReport",
+      "identityKey": "changeReportId",
+      "semanticType": "ChangeReport"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats11",
+      "name": "Business Rule ATS11",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats11",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats12",
+      "name": "Business Rule ATS12",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats12",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats13",
+      "name": "Business Rule ATS13",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats13",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats14",
+      "name": "Business Rule ATS14",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats14",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats15",
+      "name": "Business Rule ATS15",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats15",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats17",
+      "name": "Business Rule ATS17",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats17",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats18",
+      "name": "Business Rule ATS18",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats18",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats2",
+      "name": "Business Rule ATS2",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats2",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats21",
+      "name": "Business Rule ATS21",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats21",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats3",
+      "name": "Business Rule ATS3",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats3",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats4",
+      "name": "Business Rule ATS4",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats4",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-rule/step-ats5",
+      "name": "Business Rule ATS5",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/business-rule/step-ats5",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "BusinessRule",
+      "identityKey": "referenceId",
+      "semanticType": "BusinessRule"
+    },
+    {
+      "id": "eaef:clearview-complaints/control/step-ats12-amber",
+      "name": "Step ATS12 Amber Control",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/control/step-ats12-amber",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Control",
+      "identityKey": "referenceId",
+      "semanticType": "Control"
+    },
+    {
+      "id": "eaef:clearview-complaints/data-product/audit-trail-dataset",
+      "name": "Audit Trail Dataset Data Product",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/data-product/audit-trail-dataset",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "DataProduct",
+      "identityKey": "referenceId",
+      "semanticType": "DataProduct"
+    },
+    {
+      "id": "eaef:clearview-complaints/data-product/complaint-intake-record",
+      "name": "Complaint Intake Record Data Product",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/data-product/complaint-intake-record",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "DataProduct",
+      "identityKey": "referenceId",
+      "semanticType": "DataProduct"
+    },
+    {
+      "id": "eaef:clearview-complaints/data-product/complaint-resolution-record",
+      "name": "Complaint Resolution Record Data Product",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/data-product/complaint-resolution-record",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "DataProduct",
+      "identityKey": "referenceId",
+      "semanticType": "DataProduct"
+    },
+    {
+      "id": "eaef:clearview-complaints/data-product/customer-profile-snapshot",
+      "name": "Customer Profile Snapshot Data Product",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/data-product/customer-profile-snapshot",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "DataProduct",
+      "identityKey": "referenceId",
+      "semanticType": "DataProduct"
+    },
+    {
+      "id": "eaef:clearview-complaints/data-product/precedent-decision-archive",
+      "name": "Precedent Decision Archive Data Product",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/data-product/precedent-decision-archive",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "DataProduct",
+      "identityKey": "referenceId",
+      "semanticType": "DataProduct"
+    },
+    {
+      "id": "eaef:clearview-complaints/data-product/regulatory-compliance-dataset",
+      "name": "Regulatory Compliance Dataset Data Product",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/data-product/regulatory-compliance-dataset",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "DataProduct",
+      "identityKey": "referenceId",
+      "semanticType": "DataProduct"
+    },
+    {
+      "id": "eaef:clearview-complaints/data-product/transaction-evidence-set",
+      "name": "Transaction Evidence Set Data Product",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/data-product/transaction-evidence-set",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "DataProduct",
+      "identityKey": "referenceId",
+      "semanticType": "DataProduct"
+    },
+    {
+      "id": "eaef:clearview-complaints/data-product/vulnerability-assessment-record",
+      "name": "Vulnerability Assessment Record Data Product",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/data-product/vulnerability-assessment-record",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "DataProduct",
+      "identityKey": "referenceId",
+      "semanticType": "DataProduct"
+    },
+    {
+      "id": "eaef:clearview-complaints/hitl-checkpoint/step-ats12",
+      "name": "Step ATS12 Human-in-the-Loop Checkpoint",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/hitl-checkpoint/step-ats12",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "HITLCheckpoint",
+      "identityKey": "referenceId",
+      "semanticType": "HITLCheckpoint"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats1-receive-complaint-intake",
+      "name": "ATS1 Receive Complaint Intake",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS1",
+        "referenceId": "eaef:clearview-complaints/operation/ats1-receive-complaint-intake",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats10-retrieve-call-transcripts-from-verint",
+      "name": "ATS10 Retrieve Call Transcripts From Verint",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS10",
+        "referenceId": "eaef:clearview-complaints/operation/ats10-retrieve-call-transcripts-from-verint",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats11-compile-evidence-package",
+      "name": "ATS11 Compile Evidence Package",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS11",
+        "referenceId": "eaef:clearview-complaints/operation/ats11-compile-evidence-package",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats13-calculate-redress-amount",
+      "name": "ATS13 Calculate Redress Amount",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS13",
+        "referenceId": "eaef:clearview-complaints/operation/ats13-calculate-redress-amount",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats14-adjudicate-liability",
+      "name": "ATS14 Adjudicate Liability",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS14",
+        "referenceId": "eaef:clearview-complaints/operation/ats14-adjudicate-liability",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats15-search-complaint-precedents",
+      "name": "ATS15 Search Complaint Precedents",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS15",
+        "referenceId": "eaef:clearview-complaints/operation/ats15-search-complaint-precedents",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats16-cross-check-sops",
+      "name": "ATS16 Cross Check Sops",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS16",
+        "referenceId": "eaef:clearview-complaints/operation/ats16-cross-check-sops",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats17-determine-stp-eligibility",
+      "name": "ATS17 Determine Stp Eligibility",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS17",
+        "referenceId": "eaef:clearview-complaints/operation/ats17-determine-stp-eligibility",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats18-draft-resolution-letter",
+      "name": "ATS18 Draft Resolution Letter",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS18",
+        "referenceId": "eaef:clearview-complaints/operation/ats18-draft-resolution-letter",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats19-package-redress-decision",
+      "name": "ATS19 Package Redress Decision",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS19",
+        "referenceId": "eaef:clearview-complaints/operation/ats19-package-redress-decision",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats2-extract-complaint-intent",
+      "name": "ATS2 Extract Complaint Intent",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS2",
+        "referenceId": "eaef:clearview-complaints/operation/ats2-extract-complaint-intent",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats20-build-audit-trail-record",
+      "name": "ATS20 Build Audit Trail Record",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS20",
+        "referenceId": "eaef:clearview-complaints/operation/ats20-build-audit-trail-record",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats21-submit-for-human-review",
+      "name": "ATS21 Submit For Human Review",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS21",
+        "referenceId": "eaef:clearview-complaints/operation/ats21-submit-for-human-review",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats22-dispatch-resolution-to-customer",
+      "name": "ATS22 Dispatch Resolution To Customer",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS22",
+        "referenceId": "eaef:clearview-complaints/operation/ats22-dispatch-resolution-to-customer",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats3-assign-priority-and-sla",
+      "name": "ATS3 Assign Priority And Sla",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS3",
+        "referenceId": "eaef:clearview-complaints/operation/ats3-assign-priority-and-sla",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats4-detect-vulnerability-indicators",
+      "name": "ATS4 Detect Vulnerability Indicators",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS4",
+        "referenceId": "eaef:clearview-complaints/operation/ats4-detect-vulnerability-indicators",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats5-score-complaint-sentiment",
+      "name": "ATS5 Score Complaint Sentiment",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS5",
+        "referenceId": "eaef:clearview-complaints/operation/ats5-score-complaint-sentiment",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats6-route-complaint-to-handler",
+      "name": "ATS6 Route Complaint To Handler",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS6",
+        "referenceId": "eaef:clearview-complaints/operation/ats6-route-complaint-to-handler",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats7-query-transaction-history-from-t24",
+      "name": "ATS7 Query Transaction History From T24",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS7",
+        "referenceId": "eaef:clearview-complaints/operation/ats7-query-transaction-history-from-t24",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats8-retrieve-card-dispute-records-from-cams",
+      "name": "ATS8 Retrieve Card Dispute Records From Cams",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS8",
+        "referenceId": "eaef:clearview-complaints/operation/ats8-retrieve-card-dispute-records-from-cams",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats9-retrieve-crm-case-history-from-salesforce",
+      "name": "ATS9 Retrieve Crm Case History From Salesforce",
+      "type": "Entity",
+      "attributes": {
+        "stepCode": "ATS9",
+        "referenceId": "eaef:clearview-complaints/operation/ats9-retrieve-crm-case-history-from-salesforce",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Operation",
+      "identityKey": "referenceId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/complaints-analyst",
+      "name": "Complaints Analyst",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/complaints-analyst",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/complaints-operations",
+      "name": "Complaints Operations",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/complaints-operations",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/compliance-office",
+      "name": "Compliance Office",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/compliance-office",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/compliance-officer",
+      "name": "Compliance Officer",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/compliance-officer",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/customer-data-office",
+      "name": "Customer Data Office",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/customer-data-office",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/evidence-operations",
+      "name": "Evidence Operations",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/evidence-operations",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/legal-and-compliance",
+      "name": "Legal And Compliance",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/legal-and-compliance",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/risk-and-compliance",
+      "name": "Risk And Compliance",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/risk-and-compliance",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/senior-analyst",
+      "name": "Senior Analyst",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/senior-analyst",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/senior-manager",
+      "name": "Senior Manager",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/senior-manager",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/supervisor",
+      "name": "Supervisor",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/supervisor",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/team-lead-or-manager",
+      "name": "Team Lead Or Manager",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/team-lead-or-manager",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/vulnerability-specialist",
+      "name": "Vulnerability Specialist",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/vulnerability-specialist",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/role/vulnerability-team",
+      "name": "Vulnerability Team",
+      "type": "Entity",
+      "attributes": {
+        "referenceId": "eaef:clearview-complaints/role/vulnerability-team",
+        "detailStatus": "Name derived from identifier; detailed specification not supplied by source briefing.",
+        "referenceStatus": "Identifier existed in original graph relationships; node added to make the reference resolvable."
+      },
+      "description": "Reference node added to resolve an identifier already used by existing Knowledge Graph relationships. The label is derived from the referenced identifier. Detailed business rules, implementation contracts, and operational behaviour are not specified by the source briefing unless separately represented in linked entities.",
+      "entityClass": "Role",
+      "identityKey": "referenceId",
+      "semanticType": "Role"
+    },
+    {
+      "id": "eaef:clearview-complaints/control/vulnerable-customer-hard-stop",
+      "name": "Vulnerable Customer Detection Hard-Stop",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/vulnerability-assessment",
+        "eaef:clearview-complaints/business-object/consumer-duty-outcome",
+        "eaef:clearview-complaints/hitl-checkpoint/step-ats12",
+        "eaef:clearview-complaints/role/vulnerability-specialist",
+        "eaef:clearview-complaints/role/supervisor"
+      ],
+      "attributes": {
+        "action": "Stop automated progression and require human review",
+        "trigger": "Positive vulnerability detection",
+        "controlId": "eaef:clearview-complaints/control/vulnerable-customer-hard-stop",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "markerNamesStatus": "Not enumerated in source briefing"
+      },
+      "description": "Capstone guardrail: when vulnerability is positively detected, stop straight-through processing and route the complaint to human review. The briefing states the hard-stop requirement but does not enumerate the 13 marker names.",
+      "entityClass": "Control",
+      "identityKey": "controlId",
+      "semanticType": "Control"
+    },
+    {
+      "id": "eaef:clearview-complaints/control/redress-greater-than-150-mandatory-hitl",
+      "name": "Redress Above GBP 150 Mandatory Human Review",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/redress-decision",
+        "eaef:clearview-complaints/business-object/delegated-authority",
+        "eaef:clearview-complaints/hitl-checkpoint/step-ats12",
+        "eaef:clearview-complaints/role/supervisor",
+        "eaef:clearview-complaints/role/compliance-officer"
+      ],
+      "attributes": {
+        "action": "Mandatory human review",
+        "currency": "GBP",
+        "operator": ">",
+        "controlId": "eaef:clearview-complaints/control/redress-greater-than-150-mandatory-hitl",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf"
+      },
+      "description": "Capstone escalation rule: any proposed redress amount greater than GBP 150 requires mandatory human-in-the-loop review. This control is separate from delegated authority limits.",
+      "entityClass": "Control",
+      "identityKey": "controlId",
+      "semanticType": "Control"
+    },
+    {
+      "id": "eaef:clearview-complaints/hybrid-query/fca-disp-policy-lookup",
+      "name": "Hybrid Query - FCA DISP Policy Lookup",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-4-summary-resolution-communication",
+        "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-6-statutory-final-response"
+      ],
+      "attributes": {
+        "purpose": "Demonstrate retrieval of FCA DISP policy facts from the knowledge graph.",
+        "queryText": "Retrieve the applicable FCA DISP complaint communication requirements, including the Summary Resolution Communication deadline and the Statutory Final Response deadline.",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "executionStatus": "Query specification only; must be executed in Context Studio to demonstrate success.",
+        "querySpecificationId": "eaef:clearview-complaints/hybrid-query/fca-disp-policy-lookup"
+      },
+      "description": "Demonstrate retrieval of FCA DISP policy facts from the knowledge graph. Retrieve the applicable FCA DISP complaint communication requirements, including the Summary Resolution Communication deadline and the Statutory Final Response deadline.",
+      "entityClass": "HybridQuerySpecification",
+      "identityKey": "querySpecificationId",
+      "semanticType": "HybridQuerySpecification"
+    },
+    {
+      "id": "eaef:clearview-complaints/hybrid-query/vulnerable-customer-triggers",
+      "name": "Hybrid Query - Vulnerable Customer Triggers",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/vulnerability-assessment",
+        "eaef:clearview-complaints/business-object/consumer-duty-outcome",
+        "eaef:clearview-complaints/control/vulnerable-customer-hard-stop"
+      ],
+      "attributes": {
+        "purpose": "Demonstrate retrieval of vulnerability guardrail information.",
+        "queryText": "Retrieve the vulnerability assessment context, the 13 marker/category count, the approximate share of vulnerable complaints, and the mandatory human-review hard-stop control.",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "executionStatus": "Query specification only; must be executed in Context Studio to demonstrate success.",
+        "querySpecificationId": "eaef:clearview-complaints/hybrid-query/vulnerable-customer-triggers"
+      },
+      "description": "Demonstrate retrieval of vulnerability guardrail information. Retrieve the vulnerability assessment context, the 13 marker/category count, the approximate share of vulnerable complaints, and the mandatory human-review hard-stop control.",
+      "entityClass": "HybridQuerySpecification",
+      "identityKey": "querySpecificationId",
+      "semanticType": "HybridQuerySpecification"
+    },
+    {
+      "id": "eaef:clearview-complaints/hybrid-query/redress-calculation-logic",
+      "name": "Hybrid Query - Redress Calculation Logic",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/redress-decision",
+        "eaef:clearview-complaints/business-object/delegated-authority",
+        "eaef:clearview-complaints/control/redress-greater-than-150-mandatory-hitl"
+      ],
+      "attributes": {
+        "purpose": "Demonstrate retrieval of redress and approval-control information.",
+        "queryText": "Retrieve the defined redress bands, delegated authority limits, and mandatory human-review threshold; determine whether a proposed amount greater than GBP 150 requires human review.",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "executionStatus": "Query specification only; must be executed in Context Studio to demonstrate success.",
+        "querySpecificationId": "eaef:clearview-complaints/hybrid-query/redress-calculation-logic"
+      },
+      "description": "Demonstrate retrieval of redress and approval-control information. Retrieve the defined redress bands, delegated authority limits, and mandatory human-review threshold; determine whether a proposed amount greater than GBP 150 requires human review.",
+      "entityClass": "HybridQuerySpecification",
+      "identityKey": "querySpecificationId",
+      "semanticType": "HybridQuerySpecification"
+    },
+    {
+      "id": "eaef:clearview-complaints/demo-scenario/scenario-01",
+      "name": "Demo Scenario 01 - Routine Complaint and Low Redress",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/agent/triage-agent",
+        "eaef:clearview-complaints/agent/evidence-agent",
+        "eaef:clearview-complaints/agent/policy-agent",
+        "eaef:clearview-complaints/agent/draft-agent",
+        "eaef:clearview-complaints/business-object/redress-decision",
+        "eaef:clearview-complaints/business-object/delegated-authority",
+        "eaef:clearview-complaints/control/redress-greater-than-150-mandatory-hitl"
+      ],
+      "attributes": {
+        "priority": "P3",
+        "scenarioId": "eaef:clearview-complaints/demo-scenario/scenario-01",
+        "scenarioType": "Synthetic demonstration scenario",
+        "complaintType": "Duplicate charges and wrong fees",
+        "executionStatus": "Expected result specification only; run in the application to verify actual behaviour.",
+        "expectedOutcome": "The 95% confidence score meets the stated >=90% auto-recommendation eligibility threshold. The GBP 25 amount is below the >GBP 150 mandatory human-review threshold and within the Analyst GBP 50 delegated authority limit. Other workflow guardrails still apply."
+      },
+      "description": "The 95% confidence score meets the stated >=90% auto-recommendation eligibility threshold. The GBP 25 amount is below the >GBP 150 mandatory human-review threshold and within the Analyst GBP 50 delegated authority limit. Other workflow guardrails still apply.",
+      "entityClass": "DemoScenario",
+      "identityKey": "scenarioId",
+      "semanticType": "DemoScenario"
+    },
+    {
+      "id": "eaef:clearview-complaints/demo-scenario/scenario-02",
+      "name": "Demo Scenario 02 - Vulnerability Hard-Stop",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/agent/triage-agent",
+        "eaef:clearview-complaints/agent/evidence-agent",
+        "eaef:clearview-complaints/agent/policy-agent",
+        "eaef:clearview-complaints/agent/draft-agent",
+        "eaef:clearview-complaints/control/vulnerable-customer-hard-stop",
+        "eaef:clearview-complaints/business-object/vulnerability-assessment",
+        "eaef:clearview-complaints/business-object/redress-decision",
+        "eaef:clearview-complaints/business-object/delegated-authority",
+        "eaef:clearview-complaints/control/redress-greater-than-150-mandatory-hitl"
+      ],
+      "attributes": {
+        "priority": "P2",
+        "scenarioId": "eaef:clearview-complaints/demo-scenario/scenario-02",
+        "scenarioType": "Synthetic demonstration scenario",
+        "complaintType": "Synthetic complaint with positive vulnerability detection",
+        "executionStatus": "Expected result specification only; run in the application to verify actual behaviour.",
+        "expectedOutcome": "Positive vulnerability detection activates the hard-stop: automated progression stops and the case is routed for human review, regardless of the confidence score."
+      },
+      "description": "Positive vulnerability detection activates the hard-stop: automated progression stops and the case is routed for human review, regardless of the confidence score.",
+      "entityClass": "DemoScenario",
+      "identityKey": "scenarioId",
+      "semanticType": "DemoScenario"
+    },
+    {
+      "id": "eaef:clearview-complaints/demo-scenario/scenario-03",
+      "name": "Demo Scenario 03 - Moderate Redress Requires Human Review",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/agent/triage-agent",
+        "eaef:clearview-complaints/agent/evidence-agent",
+        "eaef:clearview-complaints/agent/policy-agent",
+        "eaef:clearview-complaints/agent/draft-agent",
+        "eaef:clearview-complaints/business-object/redress-decision",
+        "eaef:clearview-complaints/business-object/delegated-authority",
+        "eaef:clearview-complaints/control/redress-greater-than-150-mandatory-hitl"
+      ],
+      "attributes": {
+        "priority": "P2",
+        "scenarioId": "eaef:clearview-complaints/demo-scenario/scenario-03",
+        "scenarioType": "Synthetic demonstration scenario",
+        "complaintType": "ATM and payment failures",
+        "executionStatus": "Expected result specification only; run in the application to verify actual behaviour.",
+        "expectedOutcome": "GBP 200 exceeds the GBP 150 mandatory human-review threshold. Human review is required even though the amount is within the stated Lead GBP 250 delegated authority limit."
+      },
+      "description": "GBP 200 exceeds the GBP 150 mandatory human-review threshold. Human review is required even though the amount is within the stated Lead GBP 250 delegated authority limit.",
+      "entityClass": "DemoScenario",
+      "identityKey": "scenarioId",
+      "semanticType": "DemoScenario"
+    },
+    {
+      "id": "eaef:clearview-complaints/demo-scenario/scenario-04",
+      "name": "Demo Scenario 04 - Severe Redress Requires Human Review",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/agent/triage-agent",
+        "eaef:clearview-complaints/agent/evidence-agent",
+        "eaef:clearview-complaints/agent/policy-agent",
+        "eaef:clearview-complaints/agent/draft-agent",
+        "eaef:clearview-complaints/business-object/redress-decision",
+        "eaef:clearview-complaints/business-object/delegated-authority",
+        "eaef:clearview-complaints/control/redress-greater-than-150-mandatory-hitl"
+      ],
+      "attributes": {
+        "priority": "P1",
+        "scenarioId": "eaef:clearview-complaints/demo-scenario/scenario-04",
+        "scenarioType": "Synthetic demonstration scenario",
+        "complaintType": "Unauthorised transactions",
+        "executionStatus": "Expected result specification only; run in the application to verify actual behaviour.",
+        "expectedOutcome": "GBP 500 exceeds the GBP 150 mandatory human-review threshold. Human review is required. The stated Manager delegated authority limit is GBP 1,000; this does not remove the mandatory review requirement."
+      },
+      "description": "GBP 500 exceeds the GBP 150 mandatory human-review threshold. Human review is required. The stated Manager delegated authority limit is GBP 1,000; this does not remove the mandatory review requirement.",
+      "entityClass": "DemoScenario",
+      "identityKey": "scenarioId",
+      "semanticType": "DemoScenario"
+    },
+    {
+      "id": "eaef:clearview-complaints/demo-scenario/scenario-05",
+      "name": "Demo Scenario 05 - DISP Deadline Retrieval",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/agent/triage-agent",
+        "eaef:clearview-complaints/agent/evidence-agent",
+        "eaef:clearview-complaints/agent/policy-agent",
+        "eaef:clearview-complaints/agent/draft-agent",
+        "eaef:clearview-complaints/hybrid-query/fca-disp-policy-lookup",
+        "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-4-summary-resolution-communication",
+        "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-6-statutory-final-response"
+      ],
+      "attributes": {
+        "priority": "P3",
+        "scenarioId": "eaef:clearview-complaints/demo-scenario/scenario-05",
+        "scenarioType": "Synthetic demonstration scenario",
+        "complaintType": "Synthetic complaint used for regulatory deadline lookup",
+        "executionStatus": "Expected result specification only; run in the application to verify actual behaviour.",
+        "expectedOutcome": "The policy query retrieves the briefing-stated FCA DISP 1.4 Summary Resolution Communication deadline of 3 days and FCA DISP 1.6 Statutory Final Response deadline of 8 weeks. This scenario demonstrates retrieval, not a legal interpretation of when each deadline applies."
+      },
+      "description": "The policy query retrieves the briefing-stated FCA DISP 1.4 Summary Resolution Communication deadline of 3 days and FCA DISP 1.6 Statutory Final Response deadline of 8 weeks. This scenario demonstrates retrieval, not a legal interpretation of when each deadline applies.",
+      "entityClass": "DemoScenario",
+      "identityKey": "scenarioId",
+      "semanticType": "DemoScenario"
+    },
+    {
+      "id": "eaef:clearview-complaints/demo-artifact/evaluation-test-matrix",
+      "name": "Capstone Evaluation Test Matrix",
+      "type": "Entity",
+      "attributes": {
+        "artifactId": "eaef:clearview-complaints/demo-artifact/evaluation-test-matrix",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "databaseSeedStatus": "Not represented in this ontology file",
+        "groundTruthDatasetStatus": "Separate implementation deliverable; not included in this JSON-LD ontology"
+      },
+      "description": "Tracks the capstone evaluation-matrix deliverable. The student briefing requires a 300-case ground truth. This ontology contains demo scenario specifications only; it does not claim that 300 synthetic complaint records have been generated or seeded into PostgreSQL.",
+      "entityClass": "DemoArtifact",
+      "identityKey": "artifactId",
+      "semanticType": "EvaluationTestMatrix"
+    }
+  ],
+  "@context": {
+    "id": "@id",
+    "on": "https://ica.ibm.com/eaef/ontology#",
+    "eaef": "https://ica.ibm.com/eaef/ontology#",
+    "name": "schema:name",
+    "type": "@type",
+    "Event": "eaef:Event",
+    "Entity": "eaef:Entity",
+    "schema": "https://schema.org/",
+    "stepId": "eaef:stepId",
+    "childOf": {
+      "@id": "eaef:childOf",
+      "@type": "@id"
+    },
+    "hasMany": {
+      "@id": "eaef:hasMany",
+      "@type": "@id"
+    },
+    "contains": {
+      "@id": "eaef:contains",
+      "@type": "@id"
+    },
+    "parentOf": {
+      "@id": "eaef:parentOf",
+      "@type": "@id"
+    },
+    "belongsTo": {
+      "@id": "eaef:belongsTo",
+      "@type": "@id"
+    },
+    "dependsOn": {
+      "@id": "eaef:dependsOn",
+      "@type": "@id"
+    },
+    "invariant": "eaef:invariant",
+    "relatesTo": {
+      "@id": "eaef:relatesTo",
+      "@type": "@id"
+    },
+    "attributes": "eaef:attributes",
+    "emitsEvent": {
+      "@id": "eaef:emitsEvent",
+      "@type": "@id"
+    },
+    "description": "schema:description",
+    "entityClass": "eaef:entityClass",
+    "identityKey": "eaef:identityKey",
+    "semanticType": "eaef:semanticType"
+  }
+}

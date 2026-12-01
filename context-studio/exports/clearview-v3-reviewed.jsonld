@@ -1,0 +1,619 @@
+{
+  "@graph": [
+    {
+      "id": "eaef:clearview-complaints/agent/draft-agent",
+      "name": "Draft Agent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/mcp-tool/notification-service",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/operation/ats18-draft-resolution-letter",
+        "eaef:clearview-complaints/operation/ats19-package-redress-decision",
+        "eaef:clearview-complaints/operation/ats20-build-audit-trail-record",
+        "eaef:clearview-complaints/operation/ats21-submit-for-human-review",
+        "eaef:clearview-complaints/operation/ats22-dispatch-resolution-to-customer"
+      ],
+      "attributes": {
+        "agentId": "eaef:clearview-complaints/agent/draft-agent"
+      },
+      "description": "Draft resolution letter, package redress decision, build audit trail, submit for human review, and dispatch approved resolution.",
+      "entityClass": "Agent",
+      "identityKey": "agentId",
+      "semanticType": "Agent"
+    },
+    {
+      "id": "eaef:clearview-complaints/agent/evidence-agent",
+      "name": "Evidence Agent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/mcp-tool/secure-query-executor",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/operation/ats7-query-transaction-history-from-t24",
+        "eaef:clearview-complaints/operation/ats8-retrieve-card-dispute-records-from-cams",
+        "eaef:clearview-complaints/operation/ats9-retrieve-crm-case-history-from-salesforce",
+        "eaef:clearview-complaints/operation/ats10-retrieve-call-transcripts-from-verint",
+        "eaef:clearview-complaints/operation/ats11-compile-evidence-package"
+      ],
+      "attributes": {
+        "agentId": "eaef:clearview-complaints/agent/evidence-agent"
+      },
+      "description": "Gather evidence from all source systems and compile structured evidence package for investigation.",
+      "entityClass": "Agent",
+      "identityKey": "agentId",
+      "semanticType": "Agent"
+    },
+    {
+      "id": "eaef:clearview-complaints/agent/policy-agent",
+      "name": "Policy Agent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+        "eaef:clearview-complaints/mcp-tool/secure-query-executor",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules",
+        "eaef:clearview-complaints/operation/ats13-calculate-redress-amount",
+        "eaef:clearview-complaints/operation/ats14-adjudicate-liability",
+        "eaef:clearview-complaints/operation/ats15-search-complaint-precedents",
+        "eaef:clearview-complaints/operation/ats16-cross-check-sops",
+        "eaef:clearview-complaints/operation/ats17-determine-stp-eligibility"
+      ],
+      "attributes": {
+        "agentId": "eaef:clearview-complaints/agent/policy-agent"
+      },
+      "description": "Match FCA DISP rules, calculate redress, adjudicate liability, search precedents, and cross-check SOPs.",
+      "entityClass": "Agent",
+      "identityKey": "agentId",
+      "semanticType": "Agent"
+    },
+    {
+      "id": "eaef:clearview-complaints/agent/triage-agent",
+      "name": "Triage Agent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/operation/ats1-receive-complaint-intake",
+        "eaef:clearview-complaints/operation/ats2-extract-complaint-intent",
+        "eaef:clearview-complaints/operation/ats3-assign-priority-and-sla",
+        "eaef:clearview-complaints/operation/ats4-detect-vulnerability-indicators",
+        "eaef:clearview-complaints/operation/ats5-score-complaint-sentiment",
+        "eaef:clearview-complaints/operation/ats6-route-complaint-to-handler"
+      ],
+      "attributes": {
+        "agentId": "eaef:clearview-complaints/agent/triage-agent"
+      },
+      "description": "Extract complaint intent, assign priority and SLA, detect vulnerability, score sentiment, and route complaint to appropriate handler.",
+      "entityClass": "Agent",
+      "identityKey": "agentId",
+      "semanticType": "Agent"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/audit-record",
+      "name": "Audit Record",
+      "type": "Entity",
+      "attributes": {
+        "auditRecordId": "eaef:clearview-complaints/business-object/audit-record"
+      },
+      "description": "Tamper-proof audit trail record capturing all agent reasoning traces, MCP tool calls, data sources cited, FCA rule references, human review decisions, and timestamps across all 22 atomic steps.",
+      "entityClass": "BusinessObject",
+      "identityKey": "auditRecordId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/bank-product",
+      "name": "Bank Product",
+      "type": "Entity",
+      "attributes": {
+        "bankProductId": "eaef:clearview-complaints/business-object/bank-product"
+      },
+      "description": "Clearview Retail Bank product offering: Current Accounts, Savings, Mortgages, Credit Cards, Personal Loans, SME Banking, Wealth Management.",
+      "entityClass": "BusinessObject",
+      "identityKey": "bankProductId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint",
+      "name": "Complaint",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/complaint-category",
+        "eaef:clearview-complaints/business-object/complaint-channel",
+        "eaef:clearview-complaints/business-object/complaint-priority",
+        "eaef:clearview-complaints/business-object/service-level",
+        "eaef:clearview-complaints/business-object/evidence-package",
+        "eaef:clearview-complaints/business-object/policy-assessment",
+        "eaef:clearview-complaints/business-object/redress-decision",
+        "eaef:clearview-complaints/business-object/vulnerability-assessment",
+        "eaef:clearview-complaints/business-object/resolution-letter",
+        "eaef:clearview-complaints/business-object/audit-record",
+        "eaef:clearview-complaints/business-object/stpassessment",
+        "eaef:clearview-complaints/business-object/bank-product"
+      ],
+      "attributes": {
+        "complaintId": "eaef:clearview-complaints/business-object/complaint"
+      },
+      "description": "A formal customer complaint received through any channel (Branch 22%, Call Centre 34%, Mobile App 21%, Email 14%, Social Media 9%) requiring investigation and resolution under FCA DISP rules. Clearview Retail Bank processes 50,000+ complaints per month.",
+      "entityClass": "BusinessObject",
+      "identityKey": "complaintId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint-category",
+      "name": "Complaint Category",
+      "type": "Entity",
+      "attributes": {
+        "complaintCategoryId": "eaef:clearview-complaints/business-object/complaint-category"
+      },
+      "description": "Classification of complaint type into one of six categories with documented volume percentages: Duplicate charges and wrong fees (28%), ATM and payment failures (22%), Unauthorised transactions (18%), Mortgage and loan disputes (15%), Account closure and switching (10%), Data and privacy concerns (7%).",
+      "entityClass": "BusinessObject",
+      "identityKey": "complaintCategoryId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint-channel",
+      "name": "Complaint Channel",
+      "type": "Entity",
+      "attributes": {
+        "complaintChannelId": "eaef:clearview-complaints/business-object/complaint-channel"
+      },
+      "description": "Channel through which complaint was received: Branch (22%), Call Centre (34%), Mobile App (21%), Email (14%), Social Media (9%).",
+      "entityClass": "BusinessObject",
+      "identityKey": "complaintChannelId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint-precedent",
+      "name": "Complaint Precedent",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/fosoutcome"
+      ],
+      "attributes": {
+        "precedentId": "eaef:clearview-complaints/business-object/complaint-precedent"
+      },
+      "description": "Historical complaint decision from 3-year anonymised archive. 2,400 upheld cases with ruling rationale indexed. Includes FOS appeal outcomes and high-risk merchant associations.",
+      "entityClass": "BusinessObject",
+      "identityKey": "precedentId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/complaint-priority",
+      "name": "Complaint Priority",
+      "type": "Entity",
+      "attributes": {
+        "complaintPriorityId": "eaef:clearview-complaints/business-object/complaint-priority"
+      },
+      "description": "Priority classification determining SLA tier: P1 Urgent (4 hours), P2 High (24 hours), P3 Normal (72 hours).",
+      "entityClass": "BusinessObject",
+      "identityKey": "complaintPriorityId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/consumer-duty-outcome",
+      "name": "Consumer Duty Outcome",
+      "type": "Entity",
+      "attributes": {
+        "consumerDutyOutcomeId": "eaef:clearview-complaints/business-object/consumer-duty-outcome"
+      },
+      "description": "One of four FCA Consumer Duty outcomes including vulnerable customer protection. Consumer Duty requires firms to deliver good outcomes for retail customers.",
+      "entityClass": "BusinessObject",
+      "identityKey": "consumerDutyOutcomeId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/customer",
+      "name": "Customer",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/complaint",
+        "eaef:clearview-complaints/business-object/customer-tier"
+      ],
+      "attributes": {
+        "customerId": "eaef:clearview-complaints/business-object/customer"
+      },
+      "description": "A Clearview Retail Bank customer from the 3.2 million customer base across Standard, Premier, Wealth, and SME tiers who has submitted a complaint.",
+      "entityClass": "BusinessObject",
+      "identityKey": "customerId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/customer-tier",
+      "name": "Customer Tier",
+      "type": "Entity",
+      "attributes": {
+        "customerTierId": "eaef:clearview-complaints/business-object/customer-tier"
+      },
+      "description": "Customer segmentation tiers referenced in the capstone briefing: Standard, Premier, Wealth, and SME. The briefing does not specify tier-specific service-level rules.",
+      "entityClass": "BusinessObject",
+      "identityKey": "customerTierId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/delegated-authority",
+      "name": "Delegated Authority",
+      "type": "Entity",
+      "attributes": {
+        "delegatedAuthorityId": "eaef:clearview-complaints/business-object/delegated-authority"
+      },
+      "description": "Approval authority limits by role: Analyst £50, Lead £250, Manager £1,000. Mandatory human review for redress greater than £150 is a separate control that cannot be overridden by authority limits.",
+      "entityClass": "BusinessObject",
+      "identityKey": "delegatedAuthorityId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/evidence-package",
+      "name": "Evidence Package",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/high-risk-merchant"
+      ],
+      "attributes": {
+        "evidencePackageId": "eaef:clearview-complaints/business-object/evidence-package"
+      },
+      "description": "Compiled evidence from Temenos T24 (transactions, balances, fees), FIS CAMS (card disputes, chargebacks), Salesforce FSC CRM (case history, interactions, KYC), and Verint IVR (call recordings, transcripts) supporting complaint investigation.",
+      "entityClass": "BusinessObject",
+      "identityKey": "evidencePackageId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/fosoutcome",
+      "name": "FOS Outcome",
+      "type": "Entity",
+      "attributes": {
+        "fosOutcomeId": "eaef:clearview-complaints/business-object/fosoutcome"
+      },
+      "description": "Financial Ombudsman Service appeal outcome with implications for Clearview bank policy. Part of the 3-year historical precedent archive.",
+      "entityClass": "BusinessObject",
+      "identityKey": "fosOutcomeId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/high-risk-merchant",
+      "name": "High Risk Merchant",
+      "type": "Entity",
+      "attributes": {
+        "merchantId": "eaef:clearview-complaints/business-object/high-risk-merchant"
+      },
+      "description": "Merchant identifier associated with chargeback clusters from historical analysis. Used in evidence gathering and precedent search.",
+      "entityClass": "BusinessObject",
+      "identityKey": "merchantId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/policy-assessment",
+      "name": "Policy Assessment",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/regulatory-rule",
+        "eaef:clearview-complaints/business-object/complaint-precedent",
+        "eaef:clearview-complaints/business-object/consumer-duty-outcome"
+      ],
+      "attributes": {
+        "policyAssessmentId": "eaef:clearview-complaints/business-object/policy-assessment"
+      },
+      "description": "FCA DISP rule matching result including applicable rules (DISP 1.4, DISP 1.6), redress calculation basis, liability determination (Uphold, Partial Uphold, Reject), SOP cross-check, and precedent references.",
+      "entityClass": "BusinessObject",
+      "identityKey": "policyAssessmentId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/redress-decision",
+      "name": "Redress Decision",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/delegated-authority"
+      ],
+      "attributes": {
+        "redressDecisionId": "eaef:clearview-complaints/business-object/redress-decision"
+      },
+      "description": "Redress determination including amount, category (Minor £25, Moderate £200, Severe £500), approval authority required, and justification. Mandatory human review for redress greater than £150.",
+      "entityClass": "BusinessObject",
+      "identityKey": "redressDecisionId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/regulatory-rule",
+      "name": "Regulatory Rule",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/complaint"
+      ],
+      "attributes": {
+        "deadline_unit": "",
+        "deadline_value": "integer",
+        "rule_reference": "",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "requirement_name": ""
+      },
+      "description": "Regulatory reference node for FCA DISP 1.4 (three-day Summary Resolution Communication), FCA DISP 1.6 (eight-week final response deadline), and FCA Consumer Duty (four outcomes, including vulnerable-customer protection). The briefing identifies the PRA as a regulator but does not provide specific PRA rule text in this capstone source.",
+      "entityClass": "BusinessObject",
+      "identityKey": "rule_reference",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-4-summary-resolution-communication",
+      "name": "FCA DISP 1.4 - Summary Resolution Communication",
+      "type": "Entity",
+      "belongsTo": [
+        "eaef:clearview-complaints/business-object/regulatory-rule"
+      ],
+      "attributes": {
+        "NODE_IS": "Regulatory_Rule",
+        "deadline_unit": "days",
+        "deadline_value": 3,
+        "rule_reference": "FCA DISP 1.4",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "requirement_name": "Summary Resolution Communication"
+      },
+      "description": "Regulatory rule instance for FCA DISP 1.4 Summary Resolution Communication deadline as referenced in the capstone briefing source.",
+      "entityClass": "BusinessObject",
+      "identityKey": "rule_reference",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-6-statutory-final-response",
+      "name": "FCA DISP 1.6 - Statutory Final Response",
+      "type": "Entity",
+      "belongsTo": [
+        "eaef:clearview-complaints/business-object/regulatory-rule"
+      ],
+      "attributes": {
+        "NODE_IS": "Regulatory_Rule",
+        "deadline_unit": "weeks",
+        "deadline_value": 8,
+        "rule_reference": "FCA DISP 1.6",
+        "sourceDocument": "FDU-AIIS_Capstone_Student_Briefing_v2.1.pdf",
+        "requirement_name": "Statutory Final Response"
+      },
+      "description": "Regulatory rule instance for FCA DISP 1.6 Statutory Final Response deadline as referenced in the capstone briefing source.",
+      "entityClass": "BusinessObject",
+      "identityKey": "rule_reference",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/resolution-letter",
+      "name": "Resolution Letter",
+      "type": "Entity",
+      "attributes": {
+        "resolutionLetterId": "eaef:clearview-complaints/business-object/resolution-letter"
+      },
+      "description": "AI-drafted customer resolution letter using Clearview's brand voice: empathic, legally precise, non-defensive. Includes outcome, redress amount, FCA rule citations, and right to FOS referral.",
+      "entityClass": "BusinessObject",
+      "identityKey": "resolutionLetterId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/service-level",
+      "name": "Service Level",
+      "type": "Entity",
+      "attributes": {
+        "serviceLevelId": "eaef:clearview-complaints/business-object/service-level"
+      },
+      "description": "SLA definition and deadline tracking for complaint resolution. Includes FCA DISP 1.4 (3-day Summary Resolution Communication) and FCA DISP 1.6 (8-week final response deadline).",
+      "entityClass": "BusinessObject",
+      "identityKey": "serviceLevelId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/stpassessment",
+      "name": "STP Assessment",
+      "type": "Entity",
+      "attributes": {
+        "stpAssessmentId": "eaef:clearview-complaints/business-object/stpassessment"
+      },
+      "description": "Straight-Through Processing eligibility assessment. Threshold: at least 90% confidence, no vulnerability flag, redress within analyst authority (£50), no regulatory escalation required. STP does not bypass mandatory human controls.",
+      "entityClass": "BusinessObject",
+      "identityKey": "stpAssessmentId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-object/vulnerability-assessment",
+      "name": "Vulnerability Assessment",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/consumer-duty-outcome"
+      ],
+      "attributes": {
+        "vulnerabilityAssessmentId": "eaef:clearview-complaints/business-object/vulnerability-assessment"
+      },
+      "description": "Assessment of customer vulnerability using the 13 vulnerability markers/categories referenced in the capstone briefing. The briefing does not enumerate their individual names. Approximately 14% of complaints involve vulnerable customers. The project blueprint specifies a mandatory human-review hard-stop for positive detection.",
+      "entityClass": "BusinessObject",
+      "identityKey": "vulnerabilityAssessmentId",
+      "semanticType": "BusinessObject"
+    },
+    {
+      "id": "eaef:clearview-complaints/business-process/agentic-complaints-management-for-clearview-retail-bank",
+      "name": "Agentic Complaints Management for Clearview Retail Bank process",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/operation/ats1-receive-complaint-intake",
+        "eaef:clearview-complaints/operation/ats2-extract-complaint-intent",
+        "eaef:clearview-complaints/operation/ats3-assign-priority-and-sla",
+        "eaef:clearview-complaints/operation/ats4-detect-vulnerability-indicators",
+        "eaef:clearview-complaints/operation/ats5-score-complaint-sentiment",
+        "eaef:clearview-complaints/operation/ats6-route-complaint-to-handler",
+        "eaef:clearview-complaints/operation/ats7-query-transaction-history-from-t24",
+        "eaef:clearview-complaints/operation/ats8-retrieve-card-dispute-records-from-cams",
+        "eaef:clearview-complaints/operation/ats9-retrieve-crm-case-history-from-salesforce",
+        "eaef:clearview-complaints/operation/ats10-retrieve-call-transcripts-from-verint",
+        "eaef:clearview-complaints/operation/ats11-compile-evidence-package",
+        "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules",
+        "eaef:clearview-complaints/operation/ats13-calculate-redress-amount",
+        "eaef:clearview-complaints/operation/ats14-adjudicate-liability",
+        "eaef:clearview-complaints/operation/ats15-search-complaint-precedents",
+        "eaef:clearview-complaints/operation/ats16-cross-check-sops",
+        "eaef:clearview-complaints/operation/ats17-determine-stp-eligibility",
+        "eaef:clearview-complaints/operation/ats18-draft-resolution-letter",
+        "eaef:clearview-complaints/operation/ats19-package-redress-decision",
+        "eaef:clearview-complaints/operation/ats20-build-audit-trail-record",
+        "eaef:clearview-complaints/operation/ats21-submit-for-human-review",
+        "eaef:clearview-complaints/operation/ats22-dispatch-resolution-to-customer"
+      ],
+      "attributes": {
+        "processId": "eaef:clearview-complaints/business-process/agentic-complaints-management-for-clearview-retail-bank"
+      },
+      "description": "Business process defined by the atomic thinking step register for Agentic Complaints Management for Clearview Retail Bank.",
+      "identityKey": "processId",
+      "semanticType": "BusinessProcess"
+    },
+    {
+      "id": "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules",
+      "name": "ATS12 Match FCA DISP Rules",
+      "type": "Entity",
+      "stepId": [
+        "ATS12"
+      ],
+      "relatesTo": [
+        "eaef:clearview-complaints/business-object/regulatory-rule",
+        "eaef:clearview-complaints/business-object/complaint",
+        "eaef:clearview-complaints/business-object/service-level",
+        "eaef:clearview-complaints/control/step-ats12-amber",
+        "eaef:clearview-complaints/hitl-checkpoint/step-ats12",
+        "eaef:clearview-complaints/agent/policy-agent",
+        "eaef:clearview-complaints/role/compliance-officer",
+        "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/business-rule/step-ats12",
+        "eaef:clearview-complaints/ontology/implementation",
+        "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-4-summary-resolution-communication",
+        "eaef:clearview-complaints/business-object/regulatory-rule/fca-disp-1-6-statutory-final-response"
+      ],
+      "attributes": {
+        "operationId": "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules"
+      },
+      "description": "AI matching of complaint facts and evidence against FCA DISP 1.4 (3-day SRC) and FCA DISP 1.6 (8-week final response) rules, plus FCA Consumer Duty four outcomes.",
+      "identityKey": "operationId",
+      "semanticType": "Operation"
+    },
+    {
+      "id": "eaef:clearview-complaints/ontology/implementation",
+      "name": "Agentic Complaints Management for Clearview Retail Bank implementation ontology",
+      "type": "Entity",
+      "relatesTo": [
+        "eaef:clearview-complaints/agent/draft-agent",
+        "eaef:clearview-complaints/agent/evidence-agent",
+        "eaef:clearview-complaints/agent/policy-agent",
+        "eaef:clearview-complaints/agent/triage-agent",
+        "eaef:clearview-complaints/business-rule/step-ats11",
+        "eaef:clearview-complaints/business-rule/step-ats12",
+        "eaef:clearview-complaints/business-rule/step-ats13",
+        "eaef:clearview-complaints/business-rule/step-ats14",
+        "eaef:clearview-complaints/business-rule/step-ats15",
+        "eaef:clearview-complaints/business-rule/step-ats17",
+        "eaef:clearview-complaints/business-rule/step-ats18",
+        "eaef:clearview-complaints/business-rule/step-ats2",
+        "eaef:clearview-complaints/business-rule/step-ats21",
+        "eaef:clearview-complaints/business-rule/step-ats3",
+        "eaef:clearview-complaints/business-rule/step-ats4",
+        "eaef:clearview-complaints/business-rule/step-ats5",
+        "eaef:clearview-complaints/data-product/audit-trail-dataset",
+        "eaef:clearview-complaints/data-product/complaint-intake-record",
+        "eaef:clearview-complaints/data-product/complaint-resolution-record",
+        "eaef:clearview-complaints/data-product/customer-profile-snapshot",
+        "eaef:clearview-complaints/data-product/precedent-decision-archive",
+        "eaef:clearview-complaints/data-product/regulatory-compliance-dataset",
+        "eaef:clearview-complaints/data-product/transaction-evidence-set",
+        "eaef:clearview-complaints/data-product/vulnerability-assessment-record",
+        "eaef:clearview-complaints/mcp-tool/audit-logger",
+        "eaef:clearview-complaints/mcp-tool/context-broker-hybrid-query",
+        "eaef:clearview-complaints/mcp-tool/notification-service",
+        "eaef:clearview-complaints/mcp-tool/secure-query-executor",
+        "eaef:clearview-complaints/role/complaints-analyst",
+        "eaef:clearview-complaints/role/complaints-operations",
+        "eaef:clearview-complaints/role/compliance-office",
+        "eaef:clearview-complaints/role/compliance-officer",
+        "eaef:clearview-complaints/role/customer-data-office",
+        "eaef:clearview-complaints/role/evidence-operations",
+        "eaef:clearview-complaints/role/legal-and-compliance",
+        "eaef:clearview-complaints/role/risk-and-compliance",
+        "eaef:clearview-complaints/role/senior-analyst",
+        "eaef:clearview-complaints/role/senior-manager",
+        "eaef:clearview-complaints/role/supervisor",
+        "eaef:clearview-complaints/role/team-lead-or-manager",
+        "eaef:clearview-complaints/role/vulnerability-specialist",
+        "eaef:clearview-complaints/role/vulnerability-team",
+        "eaef:clearview-complaints/system-of-record/fiscams",
+        "eaef:clearview-complaints/system-of-record/postgre-sql",
+        "eaef:clearview-complaints/system-of-record/salesforce-fsccrm",
+        "eaef:clearview-complaints/system-of-record/temenos-t24-cbs",
+        "eaef:clearview-complaints/system-of-record/verint-ivr",
+        "eaef:clearview-complaints/operation/ats1-receive-complaint-intake",
+        "eaef:clearview-complaints/operation/ats10-retrieve-call-transcripts-from-verint",
+        "eaef:clearview-complaints/operation/ats11-compile-evidence-package",
+        "eaef:clearview-complaints/operation/ats12-match-fca-disp-rules",
+        "eaef:clearview-complaints/operation/ats13-calculate-redress-amount",
+        "eaef:clearview-complaints/operation/ats14-adjudicate-liability",
+        "eaef:clearview-complaints/operation/ats15-search-complaint-precedents",
+        "eaef:clearview-complaints/operation/ats16-cross-check-sops",
+        "eaef:clearview-complaints/operation/ats17-determine-stp-eligibility",
+        "eaef:clearview-complaints/operation/ats18-draft-resolution-letter",
+        "eaef:clearview-complaints/operation/ats19-package-redress-decision",
+        "eaef:clearview-complaints/operation/ats2-extract-complaint-intent",
+        "eaef:clearview-complaints/operation/ats20-build-audit-trail-record",
+        "eaef:clearview-complaints/operation/ats21-submit-for-human-review",
+        "eaef:clearview-complaints/operation/ats22-dispatch-resolution-to-customer",
+        "eaef:clearview-complaints/operation/ats3-assign-priority-and-sla",
+        "eaef:clearview-complaints/operation/ats4-detect-vulnerability-indicators",
+        "eaef:clearview-complaints/operation/ats5-score-complaint-sentiment",
+        "eaef:clearview-complaints/operation/ats6-route-complaint-to-handler",
+        "eaef:clearview-complaints/operation/ats7-query-transaction-history-from-t24",
+        "eaef:clearview-complaints/operation/ats8-retrieve-card-dispute-records-from-cams",
+        "eaef:clearview-complaints/operation/ats9-retrieve-crm-case-history-from-salesforce"
+      ],
+      "attributes": {
+        "ontologyModuleId": "eaef:clearview-complaints/ontology/implementation"
+      },
+      "description": "Build-time and runtime implementation model grounded in the blueprint.",
+      "identityKey": "ontologyModuleId",
+      "semanticType": "ImplementationOntology"
+    }
+  ],
+  "@context": {
+    "id": "@id",
+    "eaef": "https://ica.ibm.com/eaef/ontology#",
+    "name": "schema:name",
+    "type": "@type",
+    "Event": "eaef:Event",
+    "Entity": "eaef:Entity",
+    "schema": "https://schema.org/",
+    "stepId": "eaef:stepId",
+    "childOf": {
+      "@id": "eaef:childOf",
+      "@type": "@id"
+    },
+    "hasMany": {
+      "@id": "eaef:hasMany",
+      "@type": "@id"
+    },
+    "contains": {
+      "@id": "eaef:contains",
+      "@type": "@id"
+    },
+    "parentOf": {
+      "@id": "eaef:parentOf",
+      "@type": "@id"
+    },
+    "belongsTo": {
+      "@id": "eaef:belongsTo",
+      "@type": "@id"
+    },
+    "dependsOn": {
+      "@id": "eaef:dependsOn",
+      "@type": "@id"
+    },
+    "invariant": "eaef:invariant",
+    "relatesTo": {
+      "@id": "eaef:relatesTo",
+      "@type": "@id"
+    },
+    "attributes": "eaef:attributes",
+    "emitsEvent": {
+      "@id": "eaef:emitsEvent",
+      "@type": "@id"
+    },
+    "description": "schema:description",
+    "entityClass": "eaef:entityClass",
+    "identityKey": "eaef:identityKey",
+    "semanticType": "eaef:semanticType"
+  }
+}

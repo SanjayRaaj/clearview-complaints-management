@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:clearview:complaints:schema:policy:0.1.0",
+  "title": "Policy Agent handoff (Policy -> Draft)",
+  "description": "Output contract of the Policy Agent (ATS12-ATS16). Outcome labels, redress scale, authority values and the >GBP150 rule are CONFIRMED (PDF-S1, PDF-S4, PDF-DOD). Redress calculation method, liability format, SOP cross-check format, band semantics (U-8) and amount-to-authority mapping (U-7) are UNRESOLVED and are not invented. Annotations x-status use: CONFIRMED | DERIVED | UNRESOLVED | RECOMMENDED.",
+  "x-status": "RECOMMENDED",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "handoff_id",
+    "complaint_id",
+    "correlation_id",
+    "from_agent",
+    "to_agent",
+    "status",
+    "timestamps",
+    "payload",
+    "confidence",
+    "evidence_refs",
+    "audit_refs",
+    "mcp_calls",
+    "flags",
+    "human_review_reasons"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0", "x-status": "RECOMMENDED" },
+    "handoff_id": { "type": "string", "minLength": 1, "x-status": "RECOMMENDED" },
+    "complaint_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier format is not defined in any source (see decisions N-09).",
+      "x-status": "UNRESOLVED"
+    },
+    "correlation_id": { "type": "string", "minLength": 1, "x-status": "RECOMMENDED" },
+    "from_agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id", "agent_run_id"],
+      "properties": {
+        "agent_id": { "const": "policy-agent", "x-status": "CONFIRMED" },
+        "agent_run_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "to_agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "const": "draft-agent", "x-status": "CONFIRMED" }
+      }
+    },
+    "status": { "$ref": "#/$defs/handoffStatus" },
+    "timestamps": { "$ref": "#/$defs/timestamps" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recommendation", "redress", "precedents", "sop_crosscheck", "carry_forward"],
+      "properties": {
+        "recommendation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["determination", "outcome", "confidence", "fca_disp_citations", "liability", "reasoning_summary"],
+          "properties": {
+            "determination": {
+              "enum": ["determined", "ambiguous"],
+              "description": "'ambiguous' = no applicable rule/precedent or conflicting rules; no automated outcome is produced (RECOMMENDED, blueprint H5).",
+              "x-status": "RECOMMENDED"
+            },
+            "outcome": {
+              "enum": ["Uphold", "Partial Uphold", "Reject", null],
+              "description": "Labels CONFIRMED (PDF-S4). null only when determination is 'ambiguous'.",
+              "x-status": "CONFIRMED"
+            },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "fca_disp_citations": {
+              "type": "array",
+              "description": "Citations resolved through Context Studio. Rule text is taken from the knowledge graph, not from model memory (BR-15).",
+              "items": { "$ref": "#/$defs/citation" },
+              "x-status": "CONFIRMED"
+            },
+            "liability": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["summary"],
+              "description": "Liability adjudication concept CONFIRMED (ATS14). Structured format UNRESOLVED; free-text summary only.",
+              "properties": {
+                "summary": { "type": "string", "minLength": 1 }
+              },
+              "x-status": "UNRESOLVED"
+            },
+            "reasoning_summary": { "type": "string", "minLength": 1, "x-status": "CONFIRMED" },
+            "competing_citations": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/citation" },
+              "description": "Populated when determination is 'ambiguous'."
+            }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "determination": { "const": "determined" } }, "required": ["determination"] },
+              "then": {
+                "properties": {
+                  "outcome": { "enum": ["Uphold", "Partial Uphold", "Reject"] },
+                  "fca_disp_citations": { "minItems": 1 }
+                }
+              }
+            },
+            {
+              "if": { "properties": { "determination": { "const": "ambiguous" } }, "required": ["determination"] },
+              "then": { "properties": { "outcome": { "const": null } } }
+            }
+          ]
+        },
+        "redress": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["amount_gbp", "band", "exceeds_hitl_threshold", "required_authority"],
+          "properties": {
+            "amount_gbp": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Redress value. Calculation method UNRESOLVED; scale values 25/200/500 CONFIRMED (BR-09).",
+              "x-status": "CONFIRMED"
+            },
+            "band": {
+              "enum": ["minor", "moderate", "severe", null],
+              "description": "Scale: minor GBP25, moderate GBP200, severe GBP500 (BR-09). Whether values are exact amounts or band limits is UNRESOLVED (U-8), so the schema does not enforce an amount-to-band mapping. null when amount_gbp is 0.",
+              "x-status": "UNRESOLVED"
+            },
+            "exceeds_hitl_threshold": {
+              "type": "boolean",
+              "description": "BR-02: true if and only if amount_gbp > 150. This is a review trigger, NOT a delegated authority limit.",
+              "x-status": "CONFIRMED"
+            },
+            "required_authority": {
+              "enum": ["Analyst", "Lead", "Manager", null],
+              "description": "Delegated authority values Analyst GBP50 / Lead GBP250 / Manager GBP1,000 (BR-10). The amount-to-authority mapping is UNRESOLVED (U-7); null means 'not determined' and is never defaulted.",
+              "x-status": "UNRESOLVED"
+            }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "amount_gbp": { "exclusiveMinimum": 150 } }, "required": ["amount_gbp"] },
+              "then": { "properties": { "exceeds_hitl_threshold": { "const": true } } }
+            },
+            {
+              "if": { "properties": { "amount_gbp": { "maximum": 150 } }, "required": ["amount_gbp"] },
+              "then": { "properties": { "exceeds_hitl_threshold": { "const": false } } }
+            }
+          ]
+        },
+        "precedents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref"],
+            "properties": {
+              "ref": { "type": "string", "minLength": 1 },
+              "relevance_note": { "type": "string" }
+            }
+          },
+          "x-status": "UNRESOLVED"
+        },
+        "sop_crosscheck": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["performed", "ref"],
+          "description": "SOP source and result format UNRESOLVED. 'performed' false is allowed and must be explained in reasoning_summary.",
+          "properties": {
+            "performed": { "type": "boolean" },
+            "ref": { "type": ["string", "null"] },
+            "result_note": { "type": "string" }
+          },
+          "x-status": "UNRESOLVED"
+        },
+        "carry_forward": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vulnerability_status", "legal_threat_flag", "evidence_gap"],
+          "description": "Read-only values from upstream handoffs. The Policy Agent never modifies them.",
+          "properties": {
+            "vulnerability_status": { "enum": ["vulnerable", "not_vulnerable", "unknown"] },
+            "legal_threat_flag": { "type": "boolean" },
+            "evidence_gap": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "confidence": { "$ref": "#/$defs/confidence" },
+    "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "audit_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "mcp_calls": { "type": "array", "items": { "$ref": "#/$defs/mcpCall" } },
+    "flags": { "$ref": "#/$defs/flags" },
+    "human_review_reasons": { "$ref": "#/$defs/humanReviewReasons" },
+    "errors": { "$ref": "#/$defs/errors" }
+  },
+  "allOf": [
+    {
+      "description": "BR-01: carried vulnerable flag keeps its review reason.",
+      "if": {
+        "properties": { "flags": { "properties": { "vulnerable": { "const": true } }, "required": ["vulnerable"] } },
+        "required": ["flags"]
+      },
+      "then": { "properties": { "human_review_reasons": { "contains": { "const": "vulnerable_customer" } } } }
+    },
+    {
+      "description": "BR-02: redress above GBP150 -> mandatory human review reason.",
+      "if": {
+        "properties": {
+          "payload": {
+            "properties": { "redress": { "properties": { "exceeds_hitl_threshold": { "const": true } }, "required": ["exceeds_hitl_threshold"] } },
+            "required": ["redress"]
+          }
+        },
+        "required": ["payload"]
+      },
+      "then": { "properties": { "human_review_reasons": { "contains": { "const": "redress_above_150" } } } }
+    },
+    {
+      "description": "Ambiguous policy -> review reason (RECOMMENDED, blueprint H5).",
+      "if": {
+        "properties": {
+          "payload": {
+            "properties": { "recommendation": { "properties": { "determination": { "const": "ambiguous" } }, "required": ["determination"] } },
+            "required": ["recommendation"]
+          }
+        },
+        "required": ["payload"]
+      },
+      "then": { "properties": { "human_review_reasons": { "contains": { "const": "policy_ambiguous" } } } }
+    },
+    {
+      "description": "Evidence gap carried forward -> review reason (RECOMMENDED, blueprint H4).",
+      "if": {
+        "properties": {
+          "payload": {
+            "properties": { "carry_forward": { "properties": { "evidence_gap": { "const": true } }, "required": ["evidence_gap"] } },
+            "required": ["carry_forward"]
+          }
+        },
+        "required": ["payload"]
+      },
+      "then": { "properties": { "human_review_reasons": { "contains": { "const": "evidence_gap" } } } }
+    },
+    {
+      "description": "Redress > 0 with undetermined authority -> review reason (RECOMMENDED, U-7).",
+      "if": {
+        "properties": {
+          "payload": {
+            "properties": {
+              "redress": {
+                "properties": { "amount_gbp": { "exclusiveMinimum": 0 }, "required_authority": { "const": null } },
+                "required": ["amount_gbp", "required_authority"]
+              }
+            },
+            "required": ["redress"]
+          }
+        },
+        "required": ["payload"]
+      },
+      "then": { "properties": { "human_review_reasons": { "contains": { "const": "authority_unresolved" } } } }
+    },
+    {
+      "description": "Legal-threat flag keeps its review reason (RECOMMENDED pending U-9).",
+      "if": {
+        "properties": { "flags": { "properties": { "legal_threat": { "const": true } }, "required": ["legal_threat"] } },
+        "required": ["flags"]
+      },
+      "then": { "properties": { "human_review_reasons": { "contains": { "const": "legal_threat" } } } }
+    },
+    {
+      "description": "FCA deadline < 48h keeps its review reason (RECOMMENDED pending U-10).",
+      "if": {
+        "properties": { "flags": { "properties": { "fca_deadline_lt_48h": { "const": true } }, "required": ["fca_deadline_lt_48h"] } },
+        "required": ["flags"]
+      },
+      "then": { "properties": { "human_review_reasons": { "contains": { "const": "fca_deadline_lt_48h" } } } }
+    }
+  ],
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_ref", "source_ref"],
+      "properties": {
+        "rule_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Rule identifier as returned by Context Studio (for example the DISP reference as named in the briefing)."
+        },
+        "source_ref": { "type": "string", "minLength": 1, "description": "Reference of the hybrid-query result that supplied the rule." }
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Scale 0-1 adopted provisionally; briefing does not define the scale (U-6).",
+      "x-status": "UNRESOLVED"
+    },
+    "handoffStatus": {
+      "enum": ["completed", "completed_with_gaps", "failed"],
+      "description": "Status enumeration is not defined in any source (blueprint 4.2); values are RECOMMENDED.",
+      "x-status": "RECOMMENDED"
+    },
+    "timestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["received_at", "completed_at", "handoff_at"],
+      "properties": {
+        "received_at": { "type": "string", "format": "date-time" },
+        "completed_at": { "type": "string", "format": "date-time" },
+        "handoff_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "mcpCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "call_ref"],
+      "properties": {
+        "tool": {
+          "enum": ["secure-query-executor", "context-broker-hybrid-query", "notification-service", "audit-logger"],
+          "x-status": "CONFIRMED"
+        },
+        "call_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vulnerable", "legal_threat", "fca_deadline_lt_48h"],
+      "description": "PDF-S4 auto-triggered guardrails. Carried unchanged through every handoff.",
+      "properties": {
+        "vulnerable": { "type": "boolean" },
+        "legal_threat": { "type": "boolean" },
+        "fca_deadline_lt_48h": { "type": "boolean" }
+      }
+    },
+    "humanReviewReasons": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "vulnerable_customer",
+          "vulnerability_undetermined",
+          "redress_above_150",
+          "stp_not_eligible",
+          "evidence_gap",
+          "policy_ambiguous",
+          "authority_unresolved",
+          "legal_threat",
+          "fca_deadline_lt_48h",
+          "agent_or_tool_failure"
+        ]
+      },
+      "description": "vulnerable_customer and redress_above_150 are CONFIRMED rules (BR-01, BR-02). Remaining values are RECOMMENDED fail-safes from blueprint section 6.",
+      "x-status": "RECOMMENDED"
+    },
+    "errors": {
+      "type": "array",
+      "description": "Generic error codes only. No stack traces, connection strings or system detail.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code"],
+        "properties": {
+          "code": { "type": "string", "minLength": 1 },
+          "detail_ref": { "type": "string" }
+        }
+      }
+    }
+  }
+}

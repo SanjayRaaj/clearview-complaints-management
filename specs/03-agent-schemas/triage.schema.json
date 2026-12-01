@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:clearview:complaints:schema:triage:0.1.0",
+  "title": "Triage Agent handoff (Triage -> Evidence)",
+  "description": "Output contract of the Triage Agent (ATS1-ATS6). Field concepts are CONFIRMED by the briefing; field names, envelope and status enumerations are RECOMMENDED engineering choices (blueprint section 4). Annotations x-status use: CONFIRMED | DERIVED | UNRESOLVED | RECOMMENDED. Open items are tracked in specs/07-open-decisions/decisions.md.",
+  "x-status": "RECOMMENDED",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "handoff_id",
+    "complaint_id",
+    "correlation_id",
+    "from_agent",
+    "to_agent",
+    "status",
+    "timestamps",
+    "payload",
+    "confidence",
+    "evidence_refs",
+    "audit_refs",
+    "mcp_calls",
+    "flags",
+    "human_review_reasons"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0", "x-status": "RECOMMENDED" },
+    "handoff_id": { "type": "string", "minLength": 1, "x-status": "RECOMMENDED" },
+    "complaint_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier format is not defined in any source (see decisions N-09).",
+      "x-status": "UNRESOLVED"
+    },
+    "correlation_id": { "type": "string", "minLength": 1, "x-status": "RECOMMENDED" },
+    "from_agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id", "agent_run_id"],
+      "properties": {
+        "agent_id": { "const": "triage-agent", "x-status": "CONFIRMED" },
+        "agent_run_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "to_agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "const": "evidence-agent", "x-status": "CONFIRMED" }
+      }
+    },
+    "status": { "$ref": "#/$defs/handoffStatus" },
+    "timestamps": { "$ref": "#/$defs/timestamps" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "channel_weighting",
+        "intent",
+        "priority",
+        "vulnerability",
+        "sentiment",
+        "legal_threat_flag",
+        "routing"
+      ],
+      "properties": {
+        "channel": {
+          "enum": ["Branch", "Call Centre", "Mobile App", "Email", "Social Media"],
+          "x-status": "CONFIRMED"
+        },
+        "channel_weighting": {
+          "type": ["number", "null"],
+          "description": "Concept CONFIRMED (PDF-ARCH). Formula and scale UNRESOLVED (U-20). null until defined.",
+          "x-status": "UNRESOLVED"
+        },
+        "intent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["category", "confidence"],
+          "properties": {
+            "category": { "$ref": "#/$defs/complaintCategory" },
+            "confidence": { "$ref": "#/$defs/confidence" }
+          }
+        },
+        "priority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tier", "sla_hours"],
+          "description": "Tier hours CONFIRMED (BR-04..BR-06). Criteria for assigning a tier UNRESOLVED (U-18).",
+          "properties": {
+            "tier": { "$ref": "#/$defs/priorityTier" },
+            "sla_hours": { "enum": [4, 24, 72], "x-status": "CONFIRMED" }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "tier": { "const": "P1" } }, "required": ["tier"] },
+              "then": { "properties": { "sla_hours": { "const": 4 } } }
+            },
+            {
+              "if": { "properties": { "tier": { "const": "P2" } }, "required": ["tier"] },
+              "then": { "properties": { "sla_hours": { "const": 24 } } }
+            },
+            {
+              "if": { "properties": { "tier": { "const": "P3" } }, "required": ["tier"] },
+              "then": { "properties": { "sla_hours": { "const": 72 } } }
+            }
+          ]
+        },
+        "vulnerability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "markers", "human_review_hard_stop"],
+          "properties": {
+            "status": {
+              "enum": ["vulnerable", "not_vulnerable", "unknown"],
+              "description": "'unknown' = vulnerability check could not run or was inconclusive; never treated as not_vulnerable (RECOMMENDED, blueprint H1).",
+              "x-status": "RECOMMENDED"
+            },
+            "markers": {
+              "type": "array",
+              "description": "Markers from the FCA Consumer Duty list (13 categories per PDF-S1). The 13 categories are UNRESOLVED (U-16) and are NOT enumerated here; each entry is an opaque reference resolved through Context Studio.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["marker_ref"],
+                "properties": {
+                  "marker_ref": { "type": "string", "minLength": 1 },
+                  "evidence_ref": { "type": "string" }
+                }
+              },
+              "x-status": "UNRESOLVED"
+            },
+            "human_review_hard_stop": {
+              "type": "boolean",
+              "description": "BR-01: must be true when status is 'vulnerable'.",
+              "x-status": "CONFIRMED"
+            }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "status": { "const": "vulnerable" } }, "required": ["status"] },
+              "then": { "properties": { "human_review_hard_stop": { "const": true } } }
+            }
+          ]
+        },
+        "sentiment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["score"],
+          "properties": {
+            "score": {
+              "type": ["number", "null"],
+              "description": "Concept CONFIRMED. Scale UNRESOLVED (U-20). null until defined.",
+              "x-status": "UNRESOLVED"
+            }
+          }
+        },
+        "legal_threat_flag": {
+          "type": "boolean",
+          "description": "Concept CONFIRMED (PDF-S4 guardrail). Detection method and owning agent UNRESOLVED (U-9).",
+          "x-status": "UNRESOLVED"
+        },
+        "routing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["handler"],
+          "properties": {
+            "handler": {
+              "type": ["string", "null"],
+              "description": "ATS6 target (next agent vs human team) UNRESOLVED (U-12). null until defined.",
+              "x-status": "UNRESOLVED"
+            }
+          }
+        }
+      }
+    },
+    "confidence": { "$ref": "#/$defs/confidence" },
+    "evidence_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "audit_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "mcp_calls": { "type": "array", "items": { "$ref": "#/$defs/mcpCall" } },
+    "flags": { "$ref": "#/$defs/flags" },
+    "human_review_reasons": { "$ref": "#/$defs/humanReviewReasons" },
+    "errors": { "$ref": "#/$defs/errors" }
+  },
+  "allOf": [
+    {
+      "description": "BR-01: vulnerable -> flag set and review reason present.",
+      "if": {
+        "properties": {
+          "payload": {
+            "properties": { "vulnerability": { "properties": { "status": { "const": "vulnerable" } }, "required": ["status"] } },
+            "required": ["vulnerability"]
+          }
+        },
+        "required": ["payload"]
+      },
+      "then": {
+        "properties": {
+          "flags": { "properties": { "vulnerable": { "const": true } } },
+          "human_review_reasons": { "contains": { "const": "vulnerable_customer" } }
+        }
+      }
+    },
+    {
+      "description": "Unknown vulnerability is never silently passed (RECOMMENDED, blueprint H1).",
+      "if": {
+        "properties": {
+          "payload": {
+            "properties": { "vulnerability": { "properties": { "status": { "const": "unknown" } }, "required": ["status"] } },
+            "required": ["vulnerability"]
+          }
+        },
+        "required": ["payload"]
+      },
+      "then": {
+        "properties": { "human_review_reasons": { "contains": { "const": "vulnerability_undetermined" } } }
+      }
+    },
+    {
+      "description": "Legal-threat flag carried into envelope flags and review reasons (RECOMMENDED pending U-9).",
+      "if": {
+        "properties": { "payload": { "properties": { "legal_threat_flag": { "const": true } }, "required": ["legal_threat_flag"] } },
+        "required": ["payload"]
+      },
+      "then": {
+        "properties": {
+          "flags": { "properties": { "legal_threat": { "const": true } } },
+          "human_review_reasons": { "contains": { "const": "legal_threat" } }
+        }
+      }
+    },
+    {
+      "description": "FCA deadline < 48h flag carried into review reasons (RECOMMENDED pending U-10).",
+      "if": {
+        "properties": { "flags": { "properties": { "fca_deadline_lt_48h": { "const": true } }, "required": ["fca_deadline_lt_48h"] } },
+        "required": ["flags"]
+      },
+      "then": {
+        "properties": { "human_review_reasons": { "contains": { "const": "fca_deadline_lt_48h" } } }
+      }
+    }
+  ],
+  "$defs": {
+    "complaintCategory": {
+      "enum": [
+        "Duplicate charges & wrong fees",
+        "ATM & payment failures",
+        "Unauthorised transactions",
+        "Mortgage & loan disputes",
+        "Account closure & switching",
+        "Data & privacy concerns"
+      ],
+      "description": "Six top issue types as worded in PDF-BG. Ground-truth data uses 'and' instead of '&' (decisions N-02).",
+      "x-status": "CONFIRMED"
+    },
+    "priorityTier": { "enum": ["P1", "P2", "P3"], "x-status": "CONFIRMED" },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Scale 0-1 adopted provisionally; briefing does not define the scale (U-6). The 90% STP threshold is represented as 0.90.",
+      "x-status": "UNRESOLVED"
+    },
+    "handoffStatus": {
+      "enum": ["completed", "completed_with_gaps", "failed"],
+      "description": "Status enumeration is not defined in any source (blueprint 4.2); values are RECOMMENDED.",
+      "x-status": "RECOMMENDED"
+    },
+    "timestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["received_at", "completed_at", "handoff_at"],
+      "properties": {
+        "received_at": { "type": "string", "format": "date-time" },
+        "completed_at": { "type": "string", "format": "date-time" },
+        "handoff_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "mcpCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "call_ref"],
+      "properties": {
+        "tool": {
+          "enum": ["secure-query-executor", "context-broker-hybrid-query", "notification-service", "audit-logger"],
+          "x-status": "CONFIRMED"
+        },
+        "call_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vulnerable", "legal_threat", "fca_deadline_lt_48h"],
+      "description": "PDF-S4 auto-triggered guardrails. Carried unchanged through every handoff.",
+      "properties": {
+        "vulnerable": { "type": "boolean" },
+        "legal_threat": { "type": "boolean" },
+        "fca_deadline_lt_48h": { "type": "boolean" }
+      }
+    },
+    "humanReviewReasons": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "vulnerable_customer",
+          "vulnerability_undetermined",
+          "redress_above_150",
+          "stp_not_eligible",
+          "evidence_gap",
+          "policy_ambiguous",
+          "authority_unresolved",
+          "legal_threat",
+          "fca_deadline_lt_48h",
+          "agent_or_tool_failure"
+        ]
+      },
+      "description": "vulnerable_customer and redress_above_150 are CONFIRMED rules (BR-01, BR-02). Remaining values are RECOMMENDED fail-safes from blueprint section 6.",
+      "x-status": "RECOMMENDED"
+    },
+    "errors": {
+      "type": "array",
+      "description": "Generic error codes only. No stack traces, connection strings or system detail.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code"],
+        "properties": {
+          "code": { "type": "string", "minLength": 1 },
+          "detail_ref": { "type": "string" }
+        }
+      }
+    }
+  }
+}
